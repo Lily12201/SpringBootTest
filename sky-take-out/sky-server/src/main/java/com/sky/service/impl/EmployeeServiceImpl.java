@@ -1,17 +1,27 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
+import com.sky.constant.PasswordConstant;
 import com.sky.constant.StatusConstant;
+import com.sky.context.BaseContext;
+import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
+import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
 import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
+import com.sky.result.PageResult;
 import com.sky.service.EmployeeService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+
+import java.time.LocalDateTime;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -56,6 +66,64 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         //3、返回实体对象
         return employee;
+    }
+
+    /**
+     * 新增员工
+     * @param employeeDTO
+     */
+    @Override
+    public void addEmployee(EmployeeDTO employeeDTO) {
+        //相对于数据库中的表少了6条信息，所以需要补全Employee
+        Employee employee = new Employee();
+
+        //属性拷贝：拷贝的内容+拷贝的地方
+        BeanUtils.copyProperties(employeeDTO, employee);
+
+        //补齐缺少的6条数据
+        //账号状态；调用StatusConstant状态常量中的状态
+        employee.setStatus(StatusConstant.ENABLE);
+
+        //账号的密码:调用密码常量中的默认密码123456+并且用MD5加密
+        employee.setPassword(DigestUtils.md5DigestAsHex(PasswordConstant.DEFAULT_PASSWORD.getBytes()));
+
+        //创建人、创建时间、修改人、修改时间
+        employee.setCreateTime(LocalDateTime.now());
+        employee.setUpdateTime(LocalDateTime.now());
+        employee.setCreateUser(BaseContext.getCurrentId());
+        employee.setUpdateUser(BaseContext.getCurrentId());
+
+        //调用数据库的方法
+        employeeMapper.insertEmployee(employee);
+
+    }
+
+    /**
+     * 员工分页查询
+     * @param employeePageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult pageQuery(EmployeePageQueryDTO employeePageQueryDTO) {
+        //通过pageHelper插件实现分页查询
+        //其中有两个参数：一个是从哪儿开始查，另一个是查询多少个
+        PageHelper.startPage(employeePageQueryDTO.getPage(), employeePageQueryDTO.getPageSize());
+        //然后形成一个page
+        //有name需要用动态查询去查，没有name就不需要用动态查询去查了
+        Page<Employee> page=employeeMapper.pageQuery(employeePageQueryDTO);
+        //总记录：一共有多少条数据
+        return new PageResult(page.getTotal(),page.getResult());
+    }
+
+    /**
+     * 启用/禁用员工账号
+     * @param id
+     * @param status
+     */
+    @Override
+    public void enableOrDisable(long id, Integer status) {
+
+    employeeMapper.enableOrDisable(id,status);
     }
 
 }

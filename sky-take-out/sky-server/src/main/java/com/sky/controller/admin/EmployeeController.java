@@ -1,9 +1,12 @@
 package com.sky.controller.admin;
 
 import com.sky.constant.JwtClaimsConstant;
+import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
+import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
 import com.sky.properties.JwtProperties;
+import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.EmployeeService;
 import com.sky.utils.JwtUtil;
@@ -12,10 +15,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -65,6 +65,55 @@ public class EmployeeController {
         return Result.success(employeeLoginVO);
     }
 
+    /**
+     * 新增员工
+     * @param employeeDTO
+     * @return
+     */
+    @PostMapping
+    @ApiOperation("新增员工")
+    public Result<Void> addEmployee(@RequestBody EmployeeDTO employeeDTO) {
+        //因为用来slf4j日志，每进入一个方法就会打印日志
+        log.info("新增员工{}", employeeDTO);
+        //调用数据库数据
+        employeeService.addEmployee(employeeDTO);
+        //返回成功。Result<T>属于统一返回结果封装类。不需要返回数据，只告诉前端：操作成功
+        return Result.success();
+
+    }
+
+    /**
+     * 员工分页查询
+     * @param employeePageQueryDTO
+     * @return
+     */
+    @GetMapping("/page")
+    @ApiOperation("员工分页查询")
+    public Result<PageResult> page(EmployeePageQueryDTO employeePageQueryDTO){
+        log.info("分页查询:{}", employeePageQueryDTO);
+        //调用和返回数据
+        //因为登录和查询都有返回值类型，所以需要值接收
+       PageResult pageResult= employeeService.pageQuery(employeePageQueryDTO);
+
+       return Result.success(pageResult);
+
+    }
+
+    /**
+     * 启用/禁用员工账号
+     * @param status
+     * @param id
+     * @return
+     * id放在Query参数（？id=xxx），不是放在路径里，所以路径上没有id
+     */
+    @PostMapping("/status/{status}")
+    @ApiOperation("启用禁用员工账号")
+    public Result<Void>enableOrDisable(@PathVariable Integer status,@RequestParam Long id){
+        log.info("员工状态修改:id={},status={}", id,status);
+        //调用服务层的数据
+        employeeService.enableOrDisable(id,status);
+        return Result.success();
+    }
     /**
      * 退出
      *
