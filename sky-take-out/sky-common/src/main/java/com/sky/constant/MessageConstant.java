@@ -23,7 +23,8 @@ public class MessageConstant {
     public static final String DISH_BE_RELATED_BY_SETMEAL = "当前菜品关联了套餐,不能删除";
     public static final String ORDER_STATUS_ERROR = "订单状态错误";
     public static final String ORDER_NOT_FOUND = "订单不存在";
-    //全部捕获异常中返回“新增员工”id异常信息
+    //全局捕获异常中返回“新增员工”id异常信息
     public static final String EMPLOYEE_IS_NOTNULL="此ID已存在";
-
+    //全局捕获一阿昌返回“新增分类：异常信息
+    public static final String CATEGORY_IS_NOTNULL="此name分类名称已存在！";
 }

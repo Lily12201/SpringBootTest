@@ -39,5 +39,10 @@ public class GlobalExceptionHandler {
         return Result.error(ex.getMessage());
 
     }
-
+    @ExceptionHandler
+    public Result exceptionHandler(RuntimeException ex){
+        log.error("异常信息:{}", ex.getMessage());
+        //将异常信息返回给前端
+        return Result.error(ex.getMessage());
+    }
 }

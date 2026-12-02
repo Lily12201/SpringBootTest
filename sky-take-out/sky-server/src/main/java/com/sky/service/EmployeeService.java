@@ -34,4 +34,17 @@ public interface EmployeeService {
      * @param status
      */
     void enableOrDisable(long id,Integer status);
+
+    /**
+     * 根据id查询员工
+     * @param id
+     * @return
+     */
+    Employee getById(long id);
+
+    /**
+     * 编辑/修改员工
+     * @param employeeDTO
+     */
+    void updateEmployee(EmployeeDTO employeeDTO);
 }

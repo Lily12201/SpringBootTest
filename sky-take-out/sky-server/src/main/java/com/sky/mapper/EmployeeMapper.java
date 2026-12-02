@@ -42,4 +42,17 @@ public interface EmployeeMapper {
      * @param status
      */
     void enableOrDisable(@Param("id") long id,@Param("status") Integer status);
+
+    /**
+     * 根据id查询员工
+     * @param id
+     * @return
+     */
+    Employee getById(Long id);
+
+    /**
+     * 编辑/修改员工（不在这里改启用/禁止）
+     * @param employee
+     */
+    void updateEmployee(Employee employee);
 }
