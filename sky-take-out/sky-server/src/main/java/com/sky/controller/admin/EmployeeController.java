@@ -4,6 +4,7 @@ import com.sky.constant.JwtClaimsConstant;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.properties.JwtProperties;
 import com.sky.result.PageResult;
@@ -142,6 +143,22 @@ public class EmployeeController {
         employeeService.updateEmployee(employeeDTO);
         return Result.success();
     }
+
+    /**
+     * 修改密码（前端部件在“工作台'页面)
+     * @param passwordEditDTO
+     * @return
+     */
+    @PutMapping("/editPassword")
+    @ApiOperation("修改密码")
+    public Result<Void>editPassword(@RequestBody PasswordEditDTO passwordEditDTO){
+        log.info("修改密码:{}", passwordEditDTO);
+        //返回修改值
+        employeeService.updatePassword(passwordEditDTO);
+        return Result.success();
+    }
+
+
     /**
      * 退出
      *

@@ -9,6 +9,7 @@ import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
@@ -88,10 +89,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPassword(DigestUtils.md5DigestAsHex(PasswordConstant.DEFAULT_PASSWORD.getBytes()));
 
         //创建人、创建时间、修改人、修改时间
-        employee.setCreateTime(LocalDateTime.now());
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setCreateUser(BaseContext.getCurrentId());
-        employee.setUpdateUser(BaseContext.getCurrentId());
+        //employee.setCreateTime(LocalDateTime.now());
+        //employee.setUpdateTime(LocalDateTime.now());
+        //employee.setCreateUser(BaseContext.getCurrentId());
+       // employee.setUpdateUser(BaseContext.getCurrentId());
 
         //调用数据库的方法
         employeeMapper.insertEmployee(employee);
@@ -147,9 +148,33 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = new Employee();
         BeanUtils.copyProperties(employeeDTO, employee);
         //只补更新的时间和更新人，创建时间和人、密码、状态不动
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setUpdateUser(BaseContext.getCurrentId());
+        // employee.setUpdateTime(LocalDateTime.now());
+        //employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.updateEmployee(employee);
+    }
+
+    /**
+     * 修改密码
+     * @param passwordEditDTO
+     */
+    @Override
+    public void updatePassword(PasswordEditDTO passwordEditDTO) {
+        //1、根据前端的empId找到数据库中需要修改的员工信息
+      Employee  employee=  employeeMapper.getById(passwordEditDTO.getEmpId());
+
+        //2、前端的密码MD5加密后，再与数据库中加密的密码对比验证：异常报错，通过即可修改密码
+      String  oldPasswordInput= DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes());
+      //对比校验:前端输入和后端不相同就报错
+      if( !employee.getPassword().equals(oldPasswordInput)){
+          //不相同抛出异常信息
+          throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
+      }
+      //3、通过后更新密码
+        //更新时也要对”新密码“加密后存到数据库
+        String newPassword=DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
+      employee.setPassword(newPassword);
+      employee.setUpdateTime(LocalDateTime.now());
+      employeeMapper.updatePassword(employee);
     }
 
 }

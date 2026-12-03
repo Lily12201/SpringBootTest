@@ -42,15 +42,20 @@
             sex = #{sex},
             </if>
             <if test="idNumber != null and idNumber!=''">
-            id_number = #{idNumber},
+            id_number = #{idNumber}
             </if>
             <if test="updateTime != null ">
-            update_time = #{updateTime},
+            update_time = #{updateTime}
             </if>
             <if test="updateUser != null">
             update_user = #{updateUser}
         </if>
         where id=#{id}
         </set>
+    </update>
+
+    <update id="updatePassword">
+        update employee set password=#{password},update_time=#{updateTime}
+        where id=#{id}
     </update>
 </mapper>

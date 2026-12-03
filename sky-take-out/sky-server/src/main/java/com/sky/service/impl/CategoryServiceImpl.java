@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -89,11 +91,16 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public void updateCategory(CategoryDTO categoryDTO) {
-
-        //DTO拷贝到实体
+        //1、需要加上限制：不可以修改程同名的“分类名称”
+        Category existingCategory= categoryMapper.getByName(categoryDTO.getName());
+        //查到数据，并且不是当前自己的分类名字id（数据库的id！=前端传来的id）
+        if(existingCategory!=null && !existingCategory.getId().equals(categoryDTO.getId())){
+            throw new RuntimeException(MessageConstant.CATEGORY_IS_NOTNULL);
+        }
+        //2、DTO拷贝到实体
        Category category=new Category();
        BeanUtils.copyProperties(categoryDTO,category);
-       //补齐修改时间和修改人
+       //3、补齐修改时间和修改人
         category.setUpdateTime(LocalDateTime.now());
         category.setUpdateUser(BaseContext.getCurrentId());
         categoryMapper.updateCategory(category);
@@ -119,5 +126,20 @@ public class CategoryServiceImpl implements CategoryService {
         //3、如果上面两个拦截都没触发，说明没有菜品和套餐关联，可以安全删除这个分类
         categoryMapper.deleteById(id);
     }
+
+    /**
+     * 根据类型查询分类
+     * @param type
+     * @return
+     */
+    @Override
+    public List<Category> listTypeCategory(Integer type) {
+        //直接构造一个Category对象，把前端传来的type塞进去
+        Category category=new Category();
+        category.setType(type);
+        //调用Mapper返回list
+        return  categoryMapper.listTypeCategory(category);
+    }
+
 
 }
