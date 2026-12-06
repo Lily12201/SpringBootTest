@@ -47,7 +47,7 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
             log.info("jwt校验:{}", token);
             Claims claims = JwtUtil.parseJWT(jwtProperties.getAdminSecretKey(), token);
             Long empId = Long.valueOf(claims.get(JwtClaimsConstant.EMP_ID).toString());
-            log.info("当前员工id：", empId);
+            log.info("当前员工id：{}", empId);
             //将登录成功后的ID放入线程;这样我们可以在后台登录就把ID存起来了，用的时候拿出来用，即在新增员工中创建和修改人中调用
             BaseContext.setCurrentId(empId);
             //3、通过，放行

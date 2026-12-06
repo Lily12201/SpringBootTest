@@ -11,9 +11,11 @@ import com.sky.mapper.DishFlavorMapper;
 import com.sky.mapper.DishMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
+import com.sky.vo.DishVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +35,7 @@ public class DishServiceImpl implements DishService {
      * @param dishDTO
      */
     @Override
+    @Transactional
     public void addDishAndFlavor(DishDTO dishDTO) {
         //校验name是否唯一性：拿到前端传来的菜名去数据库中查询
         Dish existingDish=dishMapper.getByName(dishDTO.getName());
@@ -72,9 +75,57 @@ public class DishServiceImpl implements DishService {
         //其中有两个参数：一个是从哪儿开始查，另一个是查询多少个
         PageHelper.startPage(dishPageQueryDTO.getPage(), dishPageQueryDTO.getPageSize());
         //有name需要用动态查询去查，没有name就不需要用动态查询去查了
-        Page<Dish> page=dishMapper.pageQuery(dishPageQueryDTO);
+        Page<DishVO> page=dishMapper.pageQuery(dishPageQueryDTO);
         //总记录：一共有多少条数据
         return new PageResult(page.getTotal(),page.getResult());
+    }
+
+    /**
+     * 通过DishId获取菜品信息以及口味信息
+     * @param id
+     * @return
+     */
+    @Override
+    public DishVO getDishByDishId(Long id) {
+        //通过dishId获取菜品信息
+        Dish dish=dishMapper.selectByDishId(id);
+        //通过dishId获取当前菜品的口味信息
+        List<DishFlavor> dishFlavors=dishFlavorMapper.selectFlavorByDishId(id);
+        //整合DishVO返回数据
+        DishVO dishVO=new DishVO();
+        BeanUtils.copyProperties(dish,dishVO);
+        //判断当前是否有口味信息
+        if(dishFlavors!=null && dishFlavors.size()>0){
+           dishVO.setFlavors(dishFlavors);
+        }
+
+        return dishVO;
+    }
+
+    /**
+     * 修改菜品信息
+     * @param dishDTO
+     */
+    @Override
+    public void updateDish(DishDTO dishDTO) {
+        //修改菜品信息
+        Dish dish=new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+
+        //调用修改菜品信息的方法
+        dishMapper.updateDish(dish);
+        //删除口味信息
+        dishFlavorMapper.deleteFlavorByDishId(dish.getId());
+        //添加新的口味信息
+        List<DishFlavor>flavors=dishDTO.getFlavors();
+        if(flavors!=null && flavors.size()>0){
+            for(DishFlavor flavor:flavors){
+                flavor.setDishId(dishDTO.getId());
+
+            }
+            dishFlavorMapper.addFlavorBatch(flavors);
+        }
+
     }
 
 
