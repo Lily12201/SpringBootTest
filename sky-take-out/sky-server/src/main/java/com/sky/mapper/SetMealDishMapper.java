@@ -1,7 +1,9 @@
 package com.sky.mapper;
 
 import com.sky.entity.Setmeal;
+import com.sky.entity.SetmealDish;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -18,4 +20,11 @@ public interface SetMealDishMapper {
      */
     @Select("select * from setmeal_dish where dish_id=#{id}")
     List<Setmeal>selectSetMealByDishId(Long id);
+
+    /**
+     * 批量插入套餐中的菜品
+     * @param setmealList
+     */
+    void addSeMealDishBatch(@Param("setmealList")List<SetmealDish> setmealList);
+
 }

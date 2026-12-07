@@ -114,6 +114,7 @@ public class DishController {
      * @return
      */
     @PostMapping("/status/{status}")
+    @ApiOperation("菜品起售/停售")
     public Result enableOrDisable(@PathVariable Integer status, Long id){
         log.info("菜品起售、停售:id={},status={}", id,status);
         dishService.enableOrDisable(status,id);

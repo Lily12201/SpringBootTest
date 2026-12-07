@@ -28,4 +28,5 @@ public class MessageConstant {
     //全局捕获一阿昌返回“新增分类：异常信息
     public static final String CATEGORY_IS_NOTNULL="此name分类名称已存在！";
     public static  final String DISHNAME_IS_NOTNULL="菜名name已经存在，请勿重复添加！";
+    public static final String SETMEAL_IS_NOTNULL="套餐名称name已经存在，请勿重复添加！";
 }

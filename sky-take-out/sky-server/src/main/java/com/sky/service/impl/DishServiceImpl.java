@@ -189,7 +189,6 @@ public class DishServiceImpl implements DishService {
      * @param id
      */
     @Override
-    @ApiOperation("菜品起售/停售")
     public void enableOrDisable(Integer status, Long id) {
         dishMapper.enableOrDisable(id,status);
 

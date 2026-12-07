@@ -1,0 +1,59 @@
+package com.sky.service.impl;
+
+import com.sky.constant.MessageConstant;
+import com.sky.dto.SetmealDTO;
+import com.sky.entity.Setmeal;
+import com.sky.entity.SetmealDish;
+import com.sky.mapper.SetMealDishMapper;
+import com.sky.mapper.SetMealMapper;
+import com.sky.service.SetMealService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 套餐管理服务层实现类
+ */
+@Service
+public class SetMealServiceImpl implements SetMealService {
+
+
+    @Autowired
+    private SetMealMapper setMealMapper;
+    @Autowired
+    private SetMealDishMapper setMealDishMapper;
+
+
+    @Override
+    @Transactional
+    public void addSetmealAndDish(SetmealDTO setmealDTO) {
+        //1、校验套餐名称的唯一性（新增一个根据套餐name查询的方法）
+        Setmeal existingSetmeal=setMealMapper.getSetmealByName(setmealDTO.getName());
+        if(existingSetmeal!=null){
+            throw new RuntimeException(MessageConstant.SETMEAL_IS_NOTNULL);
+        }
+        //2、DTO转到entity
+       Setmeal setmeal=new Setmeal();
+        BeanUtils.copyProperties(setmealDTO,setmeal);
+        //3、新增保存套餐基础信息
+       setMealMapper.insertSetmeal(setmeal);
+        //4、数据回显拿到新增套餐的id，回填菜品数据
+        Long id=setmeal.getId();
+        //5、拿到DTO传来的菜品数据
+        List <SetmealDish> setmealList=setmealDTO.getSetmealDishes();
+        //6、判断是否有菜品数据并把套餐id赋值给每个菜品数据
+        if(setmealList!=null && setmealList.size()>0){
+            for (SetmealDish dishes : setmealList) {
+              dishes.setSetmealId(id);
+            }
+            //7、批量插入菜品数据
+            setMealDishMapper.addSeMealDishBatch(setmealList);
+        }
+
+    }
+
+}

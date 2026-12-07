@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC " -//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.SetMealMapper">
+<!--1、新增菜品（新增套餐信息+套餐包含菜品信息）-->
+    <!--利用了数据回显，找到对应套餐id增加套餐菜品-->
+    <insert id="insertSetmeal" useGeneratedKeys="true" keyProperty="id">
+        insert into setmeal(category_id,name,price,status,description,image,create_time,update_time,create_user,update_user)
+        values(#{categoryId},#{name},#{price},#{status},#{description},#{image},#{createTime},#{updateTime},#{createUser},#{updateUser})
+    </insert>
+
+</mapper>
