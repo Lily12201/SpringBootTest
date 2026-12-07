@@ -3,11 +3,13 @@ package com.sky.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
+import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetMealDishMapper;
 import com.sky.mapper.SetMealMapper;
@@ -143,6 +145,36 @@ public class SetMealServiceImpl implements SetMealService {
                 dishes.setSetmealId(setmealDTO.getId());
             }
             setMealDishMapper.addSetMealDishBatch(setmealDishes);
+        }
+    }
+
+    /**
+     * 批量删除套餐
+     * @param ids
+     */
+    @Override
+    @Transactional
+    public void deleteSetMealDish(List<Long> ids) {
+         //第一部分
+        // 首先考虑什么条件下不能删除：要求”在售状态下的套餐“不能删除，所以要校验套餐status
+        //之后还应该考虑”这个套餐被某个订单使用了“不能直接物理删除——这个后面再考虑
+        if(ids!=null&&ids.size()>0){
+            for(Long id:ids){
+                //1、根据id去查询这个套餐的详细信息
+                Setmeal setmeal=setMealMapper.getSetmealById(id);
+                //2、判断状态：起售状态不能删除
+                if(setmeal.getStatus().equals(StatusConstant.ENABLE)){
+                    throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ON_SALE);
+                }
+            }
+        }
+        //第二部分
+        //停售状态，批量删除套餐
+        for(Long id:ids){
+            //1、删除套餐主表数据
+            setMealMapper.deleteSetmealById(id);
+            //2、删除套餐和菜品关联表数据
+            setMealDishMapper.deleteSetMealDishById(id);
         }
     }
 

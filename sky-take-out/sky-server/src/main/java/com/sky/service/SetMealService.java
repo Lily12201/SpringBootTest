@@ -5,6 +5,8 @@ import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.result.PageResult;
 import com.sky.vo.SetmealVO;
 
+import java.util.List;
+
 /**
  * 套餐管理服务层接口
  */
@@ -36,4 +38,11 @@ public interface SetMealService {
      * 服务层是对前端DTO逻辑判断，后调用数据层mapper数据
      */
     void updateSetMeal(SetmealDTO setmealDTO);
+
+    /**
+     * 批量删除套餐
+     * 通过传递的id批量删除菜单
+     * @param ids
+     */
+    void deleteSetMealDish(List<Long> ids);
 }
