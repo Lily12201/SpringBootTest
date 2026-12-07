@@ -9,6 +9,8 @@ import com.sky.enumeration.OperationType;
 import com.sky.result.PageResult;
 import com.sky.vo.DishVO;
 
+import java.util.List;
+
 public interface DishService {
 
     /**
@@ -37,4 +39,10 @@ public interface DishService {
      */
 
     void updateDish(DishDTO dishDTO);
+
+    /**
+     * 通过传递的DishId集合批量删除菜品
+     * @param ids
+     */
+    void deleteDishByDishId(List<Long> ids);
 }

@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * 菜品管理
  */
@@ -65,11 +67,24 @@ public class DishController {
         DishVO dishvo=dishService.getDishByDishId(id);
         return Result.success(dishvo);
     }
+
+    /**
+     * 修改菜单
+     * @param dishDTO
+     * @return
+     */
     @PutMapping
     @ApiOperation("修改菜品信息")
     public Result updateDish(@RequestBody DishDTO dishDTO){
         log.info("修改菜品后的信息: {}",dishDTO);
         dishService.updateDish(dishDTO);
+        return Result.success();
+    }
+    @DeleteMapping
+    @ApiOperation("删除菜品信息")
+    public Result deleteDish(@RequestParam List<Long>ids){
+        log.info("当前需要删除的菜品ID: {}",ids.toString());
+        dishService.deleteDishByDishId(ids);
         return Result.success();
     }
 }
