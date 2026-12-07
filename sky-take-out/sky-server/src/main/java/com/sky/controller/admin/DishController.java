@@ -80,6 +80,12 @@ public class DishController {
         dishService.updateDish(dishDTO);
         return Result.success();
     }
+
+    /**
+     * 批量删除菜品
+     * @param ids
+     * @return
+     */
     @DeleteMapping
     @ApiOperation("删除菜品信息")
     public Result deleteDish(@RequestParam List<Long>ids){
@@ -87,4 +93,31 @@ public class DishController {
         dishService.deleteDishByDishId(ids);
         return Result.success();
     }
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    @GetMapping("/list")
+    @ApiOperation("根据分类id查询菜品")
+    public Result<List<Dish>> list(Long categoryId){
+        log.info("根据分类id查询菜品: {}",categoryId);
+        List<Dish> dishList = dishService.listByCategoryId(categoryId);
+        return Result.success(dishList);
+    }
+    /**
+     * 菜品起售、停售
+     * @param status 状态 1起售 0停售
+     * @param id 菜品id
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result enableOrDisable(@PathVariable Integer status, Long id){
+        log.info("菜品起售、停售:id={},status={}", id,status);
+        dishService.enableOrDisable(status,id);
+        return Result.success();
+    }
+
+
 }

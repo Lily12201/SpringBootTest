@@ -45,4 +45,13 @@ public interface DishService {
      * @param ids
      */
     void deleteDishByDishId(List<Long> ids);
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    List<Dish> listByCategoryId(Long categoryId);
+
+    void enableOrDisable(Integer status, Long id);
 }
