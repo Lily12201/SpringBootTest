@@ -1,12 +1,17 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.dto.SetmealDTO;
+import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.mapper.SetMealDishMapper;
 import com.sky.mapper.SetMealMapper;
+import com.sky.result.PageResult;
 import com.sky.service.SetMealService;
+import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -51,9 +56,24 @@ public class SetMealServiceImpl implements SetMealService {
               dishes.setSetmealId(id);
             }
             //7、批量插入菜品数据
-            setMealDishMapper.addSeMealDishBatch(setmealList);
+            setMealDishMapper.addSetMealDishBatch(setmealList);
         }
 
+    }
+
+    /**
+     * 套餐分页查询
+     * @param setmealPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult pageQuery(SetmealPageQueryDTO setmealPageQueryDTO) {
+        //通过PageHerper插件实现分页
+        PageHelper.startPage(setmealPageQueryDTO.getPage(),setmealPageQueryDTO.getPageSize());
+        //调用数据层套餐分页查询的方法，把返回的数据包装成一个集合
+        Page<SetmealVO>page=setMealMapper.pageQuery(setmealPageQueryDTO);
+        //一共返回多少数据
+        return new PageResult(page.getTotal(),page.getResult());
     }
 
 }

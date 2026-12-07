@@ -3,10 +3,12 @@
 <mapper namespace="com.sky.mapper.SetMealDishMapper">
 
     <!--批量插入套餐菜品信息-->
-    <insert id="addSeMealDishBatch" >
+    <insert id="addSetMealDishBatch" >
         insert into setmeal_dish(setmeal_id,dish_id,name,price,copies) values
         <foreach collection="setmealList" item="addMealDish" separator=",">
         (#{addMealDish.setmealId},#{addMealDish.dishId},#{addMealDish.name},#{addMealDish.price},#{addMealDish.copies})
         </foreach>
     </insert>
+
+    <!---->
 </mapper>

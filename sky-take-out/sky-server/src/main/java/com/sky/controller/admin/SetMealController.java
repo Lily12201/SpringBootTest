@@ -35,11 +35,18 @@ public class SetMealController {
         setMealService.addSetmealAndDish(setmealDTO);
         return Result.success();
     }
+
+    /**
+     * 套餐分页查询
+     * @param setmealPageQueryDTO
+     * @return
+     */
     @GetMapping ("/page")
     @ApiOperation("菜品分页查询")
     public Result<PageResult>page(SetmealPageQueryDTO setmealPageQueryDTO){
         log.info("菜品分页查询:{}",setmealPageQueryDTO);
         //返回值数据
-        return Result.success();
+        PageResult pageResult=setMealService.pageQuery(setmealPageQueryDTO);
+        return Result.success(pageResult);
     }
 }

@@ -25,6 +25,6 @@ public interface SetMealDishMapper {
      * 批量插入套餐中的菜品
      * @param setmealList
      */
-    void addSeMealDishBatch(@Param("setmealList")List<SetmealDish> setmealList);
+    void addSetMealDishBatch(@Param("setmealList")List<SetmealDish> setmealList);
 
 }
