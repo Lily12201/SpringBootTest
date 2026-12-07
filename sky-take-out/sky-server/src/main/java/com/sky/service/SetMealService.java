@@ -45,4 +45,11 @@ public interface SetMealService {
      * @param ids
      */
     void deleteSetMealDish(List<Long> ids);
+
+    /**
+     * 套餐起售/停售
+     * @param status
+     * @param id
+     */
+    void enableOrDisable(Integer status, Long id);
 }

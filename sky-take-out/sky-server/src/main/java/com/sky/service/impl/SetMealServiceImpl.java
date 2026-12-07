@@ -38,6 +38,8 @@ public class SetMealServiceImpl implements SetMealService {
     private SetMealDishMapper setMealDishMapper;
     @Autowired
     private DishMapper dishMapper;
+    @Autowired
+    private SetMealService setMealService;
 
 
     @Override
@@ -176,6 +178,17 @@ public class SetMealServiceImpl implements SetMealService {
             //2、删除套餐和菜品关联表数据
             setMealDishMapper.deleteSetMealDishById(id);
         }
+    }
+
+    /**
+     * 套餐起售/停售
+     * @param status
+     * @param id
+     */
+    @Override
+    public void enableOrDisable(Integer status, Long id) {
+       setMealMapper.enableOrDisable(status,id);
+
     }
 
 

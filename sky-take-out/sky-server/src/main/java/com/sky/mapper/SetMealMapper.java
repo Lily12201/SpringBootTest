@@ -10,6 +10,7 @@ import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import org.springframework.web.bind.annotation.RequestBody;
 
 /**
@@ -66,4 +67,12 @@ public interface SetMealMapper {
      */
     @Delete("delete from setmeal where id=#{id}")
     void deleteSetmealById(Long id);
+
+    /**
+     * 套餐起售/停售
+     * @param status
+     * @param id
+     */
+    @Update("update setmeal set status=#{status} where id=#{id}")
+    void enableOrDisable(Integer status, Long id);
 }

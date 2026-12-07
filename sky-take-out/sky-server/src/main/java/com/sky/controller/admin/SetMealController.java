@@ -95,5 +95,17 @@ public class SetMealController {
         return Result.success();
     }
 
-    
+    /**
+     * 套餐起售/停售
+     * @param status
+     * @param id
+     * @return
+     */
+    @PostMapping ("/status/{status}")
+    @ApiOperation("套餐起售/停售")
+    public Result enableOrDisable(@PathVariable Integer status,Long id){
+        log.info("套餐起售和停售:{}",status,id);
+        setMealService.enableOrDisable(status,id);
+        return Result.success();
+    }
 }
