@@ -53,7 +53,7 @@
         where id=#{id}
         </set>
     </update>
-
+    <!--修改员工密码-->
     <update id="updatePassword">
         update employee set password=#{password},update_time=#{updateTime}
         where id=#{id}

@@ -56,7 +56,8 @@ public class DishController {
     }
 
     /**
-     * 通过菜品id获取菜品信息
+     * 通过菜品id获取菜品信息（获取菜品信息+口味信息）
+     * 为了在“修改页码”回显数据，看到原来的数据后再修改
      * @param id
      * @return
      */

@@ -8,6 +8,7 @@ import com.sky.enumeration.OperationType;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public interface DishMapper {
     Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
 
     /**
-     * 根据dishId获取菜品信息
+     * 3、根据dishId获取菜品信息
      * @param dishId
      * @return
      */
@@ -51,24 +52,31 @@ public interface DishMapper {
     Dish selectByDishId(Long dishId);
 
     /**
-     * 修改菜品信息
+     * 4、修改菜品信息
      * @param dish
      */
     @AutoFill(OperationType.UPDATE)
     void updateDish(Dish dish);
 
     /**
-     * 根据DishId删除菜品
+     * 5、根据DishId删除菜品
      * @param id
      */
     @Delete("delete from dish where id=#{id}")
     void deleteByDishId(Long id);
 
     /**
-     * 根据分类id查询菜品
+     * 6、根据分类id查询菜品
      * @param categoryId
      * @return
      */
     List<Dish> selectByCategoryId(Long categoryId);
+
+    /**
+     * 7、菜品起售、停售
+     * @param id
+     * @param status
+     */
+    void enableOrDisable(@Param("id") Long id, @Param("status") Integer status);
 
 }

@@ -16,6 +16,7 @@ import com.sky.mapper.SetMealDishMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -143,6 +144,7 @@ public class DishServiceImpl implements DishService {
     @Transactional
     public void deleteDishByDishId(List<Long> ids) {
         if(ids!=null && ids.size()>0){
+            //1、先根据id查询菜品，校验菜品状态，抛出异常
             for(Long id:ids){
                 Dish dish=dishMapper.selectByDishId(id);
                 if(dish!=null){
@@ -152,7 +154,7 @@ public class DishServiceImpl implements DishService {
                 }
             }
 
-            //再次判断当前传递的菜品ID是否存在于某个套餐内；如果存在则抛出异常
+            //2、再次判断当前传递的菜品ID是否存在于某个套餐内；如果存在则抛出异常
             for(Long id:ids){
                 List<Setmeal> setmealList= setMealDishMapper.selectSetMealByDishId(id);
                 if(setmealList!=null&&setmealList.size()>0){
@@ -160,7 +162,7 @@ public class DishServiceImpl implements DishService {
                 }
             }
 
-            //再批量删除菜品信息
+            //3、再批量删除菜品信息
             for(Long id:ids){
                 //批量删除菜品信息
                 dishMapper.deleteByDishId(id);
@@ -181,8 +183,15 @@ public class DishServiceImpl implements DishService {
         return dishMapper.selectByCategoryId(categoryId);
     }
 
+    /**
+     * 菜品起售，停售
+     * @param status
+     * @param id
+     */
     @Override
+    @ApiOperation("菜品起售/停售")
     public void enableOrDisable(Integer status, Long id) {
+        dishMapper.enableOrDisable(id,status);
 
     }
 

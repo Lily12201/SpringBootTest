@@ -24,13 +24,13 @@
                 and category_id = #{categoryId}
             </if>
             <if test="status != null">
-                and status = #{status}
+                and d.status = #{status}
             </if>
         </where>
         order by create_time desc
     </select>
 
-    <!--修改菜品信息-->
+    <!--4、修改菜品信息-->
     <update id="updateDish" parameterType="com.sky.entity.Dish">
         update dish
         <set>
@@ -66,5 +66,9 @@
         select * from dish
         where category_id = #{categoryId}
     </select>
-
+    <!--菜品起售、停售-->
+    <update id="enableOrDisable">
+        update dish set status=#{status}
+        where id=#{id}
+    </update>
 </mapper>
