@@ -5,8 +5,10 @@ import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetMealDishMapper;
 import com.sky.mapper.SetMealMapper;
 import com.sky.result.PageResult;
@@ -32,6 +34,8 @@ public class SetMealServiceImpl implements SetMealService {
     private SetMealMapper setMealMapper;
     @Autowired
     private SetMealDishMapper setMealDishMapper;
+    @Autowired
+    private DishMapper dishMapper;
 
 
     @Override
@@ -97,6 +101,49 @@ public class SetMealServiceImpl implements SetMealService {
             setmealVO.setSetmealDishes(setmealDishes);
         }
         return setmealVO;
+    }
+
+    /**
+     * 修改套餐
+     * @param setmealDTO
+     */
+    @Override
+    @Transactional
+    public void updateSetMeal(SetmealDTO setmealDTO) {
+        //套餐中的菜品处于”停售“状态的时候，抛出异常
+        //需要调用dishMapper中的”根据id查询信息“的方法——去查询对应的菜品的id的状态
+        //1、获取前端传来的菜品列表
+        List<SetmealDish> setmealDisheList=setmealDTO.getSetmealDishes();
+        if(setmealDisheList!=null&&setmealDisheList.size()>0){
+            //2、遍历这些关联菜品
+            for(SetmealDish setmealDish : setmealDisheList){
+                //3、拿着菜品的id，去数据库查询
+                Dish dish=dishMapper.selectByDishId(setmealDish.getDishId());
+                //判断状态：一定要判断是否为空，防止传了脏数据
+                if(dish!=null && dish.getStatus()==0){
+                    throw new RuntimeException(MessageConstant.DISHSTATUS_IS_FAILED);
+                }
+            }
+        }
+        //拷贝属性：创建集合，把后端的vo数据放入实体类
+        Setmeal setmeal=new Setmeal();
+        BeanUtils.copyProperties(setmealDTO,setmeal);
+
+        //1、调用修改套餐的方法修改保存
+        setMealMapper.updateSetmeal(setmeal);
+        //2、删除原来的菜品信息
+        setMealDishMapper.deleteSetMealDishById(setmealDTO.getId());
+        //3、添加新的菜品信息——添加之前要知道调用的的setmealId是什么，用for循环添加
+        //获取放菜品的集合
+        //不为空的话，就把这个要修改的id塞进这个菜品的集合中，告诉它接下来操作的对象
+        List<SetmealDish>  setmealDishes=setmealDTO.getSetmealDishes();
+        if(setmealDishes!=null&&setmealDishes.size()>0){
+            //在循环中通过重新赋值id，把新插入和修改的套餐的id重新赋值给关联表对象
+            for (SetmealDish dishes : setmealDishes) {
+                dishes.setSetmealId(setmealDTO.getId());
+            }
+            setMealDishMapper.addSetMealDishBatch(setmealDishes);
+        }
     }
 
 

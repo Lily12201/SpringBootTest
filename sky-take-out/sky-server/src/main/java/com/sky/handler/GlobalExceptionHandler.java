@@ -45,4 +45,5 @@ public class GlobalExceptionHandler {
         //将异常信息返回给前端
         return Result.error(ex.getMessage());
     }
+
 }

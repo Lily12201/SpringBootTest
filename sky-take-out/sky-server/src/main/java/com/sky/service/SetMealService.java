@@ -30,4 +30,10 @@ public interface SetMealService {
      * @return
      */
     SetmealVO getSetMealById(Long id);
+
+    /**
+     * 修改套餐
+     * 服务层是对前端DTO逻辑判断，后调用数据层mapper数据
+     */
+    void updateSetMeal(SetmealDTO setmealDTO);
 }

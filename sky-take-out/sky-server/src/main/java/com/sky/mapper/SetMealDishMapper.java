@@ -2,6 +2,7 @@ package com.sky.mapper;
 
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -35,5 +36,10 @@ public interface SetMealDishMapper {
     @Select("select * from setmeal_dish where setmeal_id=#{id}")
     List<SetmealDish> selectSetMealDishById(@Param("id")Long id);
 
-
+    /**
+     * 根据套餐ssetmealId删除套餐中的菜品信息
+     * @param setmealId
+     */
+    @Delete("delete from setmeal_dish where setmeal_id=#{id}")
+    void deleteSetMealDishById(Long setmealId);
 }

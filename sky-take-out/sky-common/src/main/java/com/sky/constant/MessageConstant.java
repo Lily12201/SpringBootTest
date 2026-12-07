@@ -29,4 +29,6 @@ public class MessageConstant {
     public static final String CATEGORY_IS_NOTNULL="此name分类名称已存在！";
     public static  final String DISHNAME_IS_NOTNULL="菜名name已经存在，请勿重复添加！";
     public static final String SETMEAL_IS_NOTNULL="套餐名称name已经存在，请勿重复添加！";
+    public static final String DISHSTATUS_IS_FAILED="停售菜品不能加入套餐！";
+    public static final String USERNAME_IS_USERD="用户名已经存在";
 }

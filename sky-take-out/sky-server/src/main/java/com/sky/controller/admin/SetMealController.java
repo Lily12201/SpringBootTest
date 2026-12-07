@@ -64,4 +64,19 @@ public class SetMealController {
         SetmealVO setmealVO=setMealService.getSetMealById(id);
         return Result.success(setmealVO);
     }
+
+    /**
+     * 修改套餐
+     * @param setmealDTO
+     * @return
+     */
+    @PutMapping
+    @ApiOperation("修改套餐")
+    public Result updateSetMeal(@RequestBody SetmealDTO setmealDTO){
+        log.info("修改套餐:{}",setmealDTO);
+        //调用数据方法（不用返回值）
+        setMealService.updateSetMeal(setmealDTO);
+        return Result.success();
+
+    }
 }

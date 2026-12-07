@@ -44,11 +44,18 @@ public interface SetMealMapper {
     Page<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
 
     /**
-     * 根据套餐id查询基本套餐信息
+     * 3、根据套餐id查询基本套餐信息
      * 利用基本套餐数据实体类
      * @param id
      * @return
      */
     @Select("select * from setmeal where id=#{id}")
     Setmeal getSetmealById(Long id);
+
+    /**
+     * 4、修改套餐信息
+     * @param setmeal
+     */
+    @AutoFill(OperationType.UPDATE)
+    void updateSetmeal(Setmeal setmeal);
 }

@@ -75,6 +75,12 @@ public class EmployeeServiceImpl implements EmployeeService {
      */
     @Override
     public void addEmployee(EmployeeDTO employeeDTO) {
+        //加一个校验：用户账号名称与数据库中的账号名称相同时，不能”新增员工“
+        String username = employeeDTO.getUsername();
+        Employee existEmployee = employeeMapper.getByUsername(username);
+        if (existEmployee != null) {
+            throw new RuntimeException(MessageConstant.USERNAME_IS_USERD);
+        }
         //相对于数据库中的表少了6条信息，所以需要补全Employee
         Employee employee = new Employee();
 
