@@ -11,6 +11,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.springframework.web.bind.annotation.RequestBody;
 
+/**
+ * 套餐基本信息数据层
+ */
 @Mapper
 public interface SetMealMapper {
     //根据分类id查询套餐数量（分类管理中：根据id删除分类需要用）
@@ -25,7 +28,7 @@ public interface SetMealMapper {
     void insertSetmeal(Setmeal setmeal);
 
     /**
-     * 根据套餐名称查询
+     * 根据套餐名称查询（用来判断新增名称的唯一性）
      * @param name
      * @return
      */
@@ -33,10 +36,19 @@ public interface SetMealMapper {
     Setmeal getSetmealByName(String name);
 
     /**
-     * 套餐分页查询
+     * 2、套餐分页查询
      * 查询的数据拷贝进SetmealVO,包装成Page<SetmaelVO>返回页面
      * @param setmealPageQueryDTO
      * @return
      */
     Page<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    /**
+     * 根据套餐id查询基本套餐信息
+     * 利用基本套餐数据实体类
+     * @param id
+     * @return
+     */
+    @Select("select * from setmeal where id=#{id}")
+    Setmeal getSetmealById(Long id);
 }

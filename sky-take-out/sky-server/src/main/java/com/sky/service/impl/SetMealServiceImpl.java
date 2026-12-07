@@ -10,6 +10,7 @@ import com.sky.entity.SetmealDish;
 import com.sky.mapper.SetMealDishMapper;
 import com.sky.mapper.SetMealMapper;
 import com.sky.result.PageResult;
+import com.sky.result.Result;
 import com.sky.service.SetMealService;
 import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
@@ -68,12 +69,35 @@ public class SetMealServiceImpl implements SetMealService {
      */
     @Override
     public PageResult pageQuery(SetmealPageQueryDTO setmealPageQueryDTO) {
-        //通过PageHerper插件实现分页
+        //通过PageHelper插件实现分页
         PageHelper.startPage(setmealPageQueryDTO.getPage(),setmealPageQueryDTO.getPageSize());
         //调用数据层套餐分页查询的方法，把返回的数据包装成一个集合
         Page<SetmealVO>page=setMealMapper.pageQuery(setmealPageQueryDTO);
         //一共返回多少数据
         return new PageResult(page.getTotal(),page.getResult());
     }
+
+    /**
+     * 根据id查询套餐信息（套餐基本信息+包含的菜品信息）
+     * @param id
+     * @return
+     */
+    @Override
+    public SetmealVO getSetMealById(Long id) {
+        //1、通过套餐id查询套餐的基本信息
+        Setmeal setmeal=setMealMapper.getSetmealById(id);
+        //2、通过套餐id查询包含的菜品信息（多样用集合接收）
+        List<SetmealDish> setmealDishes=setMealDishMapper.selectSetMealDishById(id);
+        //3、整合SetmealVO返回数据到前端页面
+        //把Setmeal实体类和SetmealDish实体类都放进SetmealVO中封装返回页面
+        SetmealVO setmealVO=new SetmealVO();
+        BeanUtils.copyProperties(setmeal,setmealVO);
+        //判断是否有菜品信息，有的话就塞进SetmealVO中
+        if(setmealDishes!=null&&setmealDishes.size()>0){
+            setmealVO.setSetmealDishes(setmealDishes);
+        }
+        return setmealVO;
+    }
+
 
 }

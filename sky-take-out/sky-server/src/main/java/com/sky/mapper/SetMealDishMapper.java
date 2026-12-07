@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
 /**
- * 套餐数据层
+ * 套餐中菜品信息数据层
  */
 @Mapper
 public interface SetMealDishMapper {
@@ -26,5 +26,14 @@ public interface SetMealDishMapper {
      * @param setmealList
      */
     void addSetMealDishBatch(@Param("setmealList")List<SetmealDish> setmealList);
+
+    /**
+     * 根据套餐id查询包含的所有菜品信息
+     * @param id
+     * @return
+     */
+    @Select("select * from setmeal_dish where setmeal_id=#{id}")
+    List<SetmealDish> selectSetMealDishById(@Param("id")Long id);
+
 
 }
