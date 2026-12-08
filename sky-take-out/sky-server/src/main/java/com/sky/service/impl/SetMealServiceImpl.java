@@ -41,7 +41,10 @@ public class SetMealServiceImpl implements SetMealService {
     @Autowired
     private SetMealService setMealService;
 
-
+    /**
+     * 新增套餐
+     * @param setmealDTO
+     */
     @Override
     @Transactional
     public void addSetmealAndDish(SetmealDTO setmealDTO) {

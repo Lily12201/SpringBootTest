@@ -165,21 +165,27 @@ public class EmployeeServiceImpl implements EmployeeService {
      */
     @Override
     public void updatePassword(PasswordEditDTO passwordEditDTO) {
-        //1、根据前端的empId找到数据库中需要修改的员工信息
-      Employee  employee=  employeeMapper.getById(passwordEditDTO.getEmpId());
-
+        //原本：根据前端的empId找到数据库中需要修改的员工信息
+      //修改：1、从登录上下文/拦截器的上下文获取员工id
+        Long currentEmpId = BaseContext.getCurrentId();
+        Employee  employee=  employeeMapper.getById(currentEmpId);
+        //判空：防止数据库中员工被删除了，但是Token还没有过期
+        if (employee == null) {
+            throw new AccountNotFoundException(MessageConstant.ACCOUNT_NOT_FOUND);
+        }
         //2、前端的密码MD5加密后，再与数据库中加密的密码对比验证：异常报错，通过即可修改密码
       String  oldPasswordInput= DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes());
       //对比校验:前端输入和后端不相同就报错
       if( !employee.getPassword().equals(oldPasswordInput)){
           //不相同抛出异常信息
-          throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
+          throw new PasswordErrorException(MessageConstant.OLDPASSWORD_ERROR);
       }
       //3、通过后更新密码
         //更新时也要对”新密码“加密后存到数据库
         String newPassword=DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
       employee.setPassword(newPassword);
       employee.setUpdateTime(LocalDateTime.now());
+      //执行更新
       employeeMapper.updatePassword(employee);
     }
 
