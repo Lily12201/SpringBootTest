@@ -59,4 +59,11 @@ public interface DishService {
      * @param id
      */
     void enableOrDisable(Integer status, Long id);
+
+    /**
+     * 根据
+     * @param categoryId
+     * @return
+     */
+    List<DishVO> getDishByCategoryId(Long categoryId);
 }

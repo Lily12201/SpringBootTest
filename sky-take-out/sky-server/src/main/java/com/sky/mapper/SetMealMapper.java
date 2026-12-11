@@ -6,12 +6,15 @@ import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.enumeration.OperationType;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 /**
  * 套餐基本信息数据层
@@ -75,4 +78,19 @@ public interface SetMealMapper {
      */
     @Update("update setmeal set status=#{status} where id=#{id}")
     void enableOrDisable(Integer status, Long id);
+
+    /**
+     * 用户端：根据分类id查询套餐
+     * @param categoryId
+     * @return
+     */
+    @Select("select * from setmeal where category_id=#{catagoryId} and status=1")
+    List<Setmeal> getSetmealByCategoryId(Long categoryId);
+
+    /**
+     * 根据套餐id获取菜品信息，套餐id=setmealId
+     * @param setmealId
+     * @return
+     */
+    List<DishItemVO> getDishBySetmealId(Long setmealId);
 }

@@ -33,7 +33,7 @@ public class ShopController {
     public Result<Integer> getStstus(){
         Integer status = (Integer) redisTemplate.opsForValue().get(KEY);
         if(status !=null){
-            log.info("获取店铺的营业状态为: {}",status == 1? "营业执":"打样中");
+            log.info("获取店铺的营业状态为: {}",status == 1? "营业中":"打样中");
 
         }
         return Result.success(status);

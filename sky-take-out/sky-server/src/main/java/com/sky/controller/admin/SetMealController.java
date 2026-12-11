@@ -54,7 +54,7 @@ public class SetMealController {
     }
 
     /**
-     * 根据套餐id查询弹出（查询套餐的基本信息+关联的菜品信息）
+     * 根据套餐id查询套餐（查询套餐的基本信息+关联的菜品信息）
      * @param id
      * @return
      */

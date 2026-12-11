@@ -46,4 +46,11 @@ public interface CategoryService {
      * @return
      */
     List<Category>listTypeCategory(Integer type);
+
+    /**
+     * 用户端接口：根据类型查询分类
+     * @param type
+     * @return
+     */
+    List<Category> listByTypeUser(Integer type);
 }

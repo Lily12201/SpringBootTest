@@ -7,5 +7,12 @@
         (#{df.dishId},#{df.name},#{df.value})
     </foreach>
     </insert>
+    <!--用户端：根据菜品id集合批量查询口味-->
+    <select id="selectFlavorByDishIds" resultType="com.sky.entity.DishFlavor">
+        select * from dish_flavor where dish_id in
+        <foreach collection="dishIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
 
+    </select>
 </mapper>

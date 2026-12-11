@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -138,6 +139,21 @@ public class CategoryServiceImpl implements CategoryService {
         category.setType(type);
         //调用Mapper返回list
         return  categoryMapper.listTypeCategory(category);
+    }
+
+
+    /**
+     * 用户端：根据类型查询分类，展示类型在小程序界面
+     * @param type
+     * @return
+     */
+    @Override
+    public List<Category> listByTypeUser(Integer type) {
+        Category category=new Category();
+        category.setType(type);
+        category.setStatus(StatusConstant.ENABLE);
+
+        return categoryMapper.listTypeCategory(category);
     }
 
 

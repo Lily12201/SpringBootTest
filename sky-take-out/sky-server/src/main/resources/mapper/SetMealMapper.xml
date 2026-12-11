@@ -53,4 +53,13 @@
         </set>
         where id=#{id}
     </update>
+
+    <!--用户端：根据套餐id获取菜品信息-->
+    <select id="getDishBySetmealId" resultType="com.sky.vo.DishItemVO">
+        select sd.copies,d.name,d.image,d.description
+        from setmeal_dish sd
+        left join dish d on sd.dish_id=d.id
+        where sd.setmeal_id=#{setmealId}
+    </select>
+
 </mapper>

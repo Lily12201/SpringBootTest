@@ -79,4 +79,11 @@ public interface DishMapper {
      */
     void enableOrDisable(@Param("id") Long id, @Param("status") Integer status);
 
+    /**
+     * 根据分类查询菜品基础信息（关联分类表拿到分类名称）
+     * @param categoryId
+     * @return
+     */
+    List<DishVO> listDishesByCategoryId(Long categoryId);
+
 }

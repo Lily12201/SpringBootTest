@@ -41,17 +41,20 @@ public class UserServiceImpl implements UserService {
     public User wxLogin(UserLoginDTO userLoginDTO) {
         //通过当前的code获取当前用户的openId
         //拼接数据
-        Map<String,String> map = new HashMap<>();
-        map.put("appid",weChatProperties.getAppid());
-        map.put("secret",weChatProperties.getSecret());
-        map.put("grant_type","authorization_code");
-        map.put("code",userLoginDTO.getCode());
-        //向微信发送参数，获取openId
-        String json= HttpClientUtil.doGet(WX_URL, map);
-        //进行格式转化
-        JSONObject jsonObject = JSONObject.parseObject(json);
-        //获取openId
-        String openid=jsonObject.getString("openid");
+
+           Map<String, String> map = new HashMap<>();
+           map.put("appid", weChatProperties.getAppid());
+           map.put("secret", weChatProperties.getSecret());
+           map.put("grant_type", "authorization_code");
+           map.put("js_code", userLoginDTO.getCode());
+           //向微信发送参数，获取openId
+           String json = HttpClientUtil.doGet(WX_URL, map);
+           //进行格式转化
+           JSONObject jsonObject = JSONObject.parseObject(json);
+           //获取openId
+           String openid = jsonObject.getString("openid");
+
+
         //判断此openId在数据库中是否存在
         if(openid==null ){
             throw new UserNotLoginException(MessageConstant.LOGIN_FAILED);

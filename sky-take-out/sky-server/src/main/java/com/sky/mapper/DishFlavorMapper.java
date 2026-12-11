@@ -32,4 +32,12 @@ public interface DishFlavorMapper {
      */
     @Delete("delete from dish_flavor where dish_id=#{id}")
     void deleteFlavorByDishId(Long dishId);
+
+    /**
+     * 用户端：根据菜品id集合批量查询口味
+     * 因为分类查询出多个菜品
+     * @param dishIds
+     * @return
+     */
+    List<DishFlavor> selectFlavorByDishIds(List<Long> dishIds);
 }

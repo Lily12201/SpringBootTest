@@ -22,8 +22,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 菜品管理服务层
@@ -192,6 +195,39 @@ public class DishServiceImpl implements DishService {
     public void enableOrDisable(Integer status, Long id) {
         dishMapper.enableOrDisable(id,status);
 
+    }
+
+    /**
+     * 根据分类Id查询菜品（基本菜品+口味信息）
+     * @param categoryId
+     * @return
+     */
+    @Override
+    public List<DishVO> getDishByCategoryId(Long categoryId) {
+        //1、通过分类id查询菜品基础信息（关联分类表拿到分类名称）
+        List<DishVO> dishVOList=dishMapper.listDishesByCategoryId(categoryId);
+
+        //如果没有菜品，直接返回空集合
+        if(dishVOList == null || dishVOList.size()==0){
+            return new ArrayList<>();
+        }
+
+        //2、取出所有菜品id，批量查询对应的口味信息
+        List<Long> dishIdList=dishVOList.stream().map(DishVO::getId).collect(Collectors.toList());
+        //拿这批id一次查询所有口味
+        List<DishFlavor> flavorList=dishFlavorMapper.selectFlavorByDishIds(dishIdList);
+
+        //按菜品id分组
+        Map<Long,List<DishFlavor>> flavorMap=flavorList.stream().collect(Collectors.groupingBy(DishFlavor::getDishId));
+
+        //3、循环整合，把口味放进DishVO返回前端
+        for(DishVO dishVO:dishVOList){
+            List<DishFlavor> dishFlavorList=flavorMap.get(dishVO.getId());
+            if(dishFlavorList!=null&&dishFlavorList.size()>0){
+                dishVO.setFlavors(dishFlavorList);
+            }
+        }
+        return dishVOList;
     }
 
 

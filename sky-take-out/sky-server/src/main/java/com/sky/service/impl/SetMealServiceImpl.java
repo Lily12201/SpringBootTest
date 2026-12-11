@@ -16,6 +16,7 @@ import com.sky.mapper.SetMealMapper;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.SetMealService;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -38,8 +40,7 @@ public class SetMealServiceImpl implements SetMealService {
     private SetMealDishMapper setMealDishMapper;
     @Autowired
     private DishMapper dishMapper;
-    @Autowired
-    private SetMealService setMealService;
+
 
     /**
      * 新增套餐
@@ -192,6 +193,27 @@ public class SetMealServiceImpl implements SetMealService {
     public void enableOrDisable(Integer status, Long id) {
        setMealMapper.enableOrDisable(status,id);
 
+    }
+
+    /**
+     * 用户端：根据分类id查询套餐基本信息
+     * @param categoryId
+     * @return
+     */
+    @Override
+    public List<Setmeal> selectByCategoryId(Long categoryId){
+        return setMealMapper.getSetmealByCategoryId(categoryId);
+    }
+
+    /**
+     * 根据套餐id查询包含的菜品
+     * @param setmealId
+     * @return
+     */
+    @Override
+    public List<DishItemVO> getDishBySetmealId(Long setmealId) {
+
+        return setMealMapper.getDishBySetmealId(setmealId);
     }
 
 
