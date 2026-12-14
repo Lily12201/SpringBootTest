@@ -198,7 +198,7 @@ public class DishServiceImpl implements DishService {
     }
 
     /**
-     * 根据分类Id查询菜品（基本菜品+口味信息）
+     * 用户端：根据分类Id查询菜品（基本菜品+口味信息）
      * @param categoryId
      * @return
      */

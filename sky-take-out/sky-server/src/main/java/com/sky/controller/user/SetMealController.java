@@ -7,6 +7,7 @@ import com.sky.vo.DishItemVO;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class SetMealController {
      */
     @GetMapping("list")
     @ApiOperation("根据分类id查询套餐")
+    @Cacheable(cacheNames = "setMealCache",key="#categoryId")
     public Result<List<Setmeal>> List( @RequestParam Long categoryId){
         log.info("根据分类id查询套餐:{}",categoryId);
        List<Setmeal> list= setMealService.selectByCategoryId(categoryId);
