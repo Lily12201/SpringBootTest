@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 用户端接口：套餐浏览接口
+ * 用户端：套餐浏览接口
  */
 @RestController("UserSetMealController")
 @RequestMapping("/user/setmeal")
