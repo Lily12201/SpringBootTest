@@ -25,4 +25,10 @@ public interface ShoppingCartService {
      * 清空购物车：根据登录的用户id清空购物车
      */
     void clearShoppingCart(Long currentId);
+
+    /**
+     * 通过ID删除购物车中的商品信息
+     * @param shoppingCartDTO
+     */
+    void deleteShoppingCartById(ShoppingCartDTO shoppingCartDTO);
 }

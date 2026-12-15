@@ -1,10 +1,12 @@
 package com.sky.service.impl;
 
+import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
 import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.ShoppingCart;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetMealMapper;
 import com.sky.mapper.ShoppingCartMapper;
@@ -96,7 +98,40 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
      */
     @Override
     public void clearShoppingCart(Long currentId) {
-        shoppingCartMapper.deleteByUserId(currentId);
+        shoppingCartMapper.clear(currentId);
+
+    }
+
+    /**
+     * 通过ID删除购物车中的商品信息
+     * @param shoppingCartDTO
+     */
+    @Override
+    public void deleteShoppingCartById(ShoppingCartDTO shoppingCartDTO) {
+        //1、属性拷贝，把前端的DTO和ID都封装一下
+        ShoppingCart shoppingCart=new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
+        shoppingCart.setUserId(BaseContext.getCurrentId());
+
+        //2、根据登录用户ID查询购物车的信息
+        List<ShoppingCart>shoppingCartList=shoppingCartMapper.selectShoppingCartByUserId(shoppingCart);
+
+        //3、判断
+        if(shoppingCartList!=null && shoppingCartList.size()>0){
+
+            //（1）如果购物车商品数量>1，保留菜品或者套餐，在基础上-1
+           if(shoppingCartList.get(0).getNumber()>1){
+               shoppingCart=shoppingCartList.get(0);
+               shoppingCart.setNumber(shoppingCart.getNumber()-1);
+               shoppingCartMapper.update(shoppingCart);
+           }else{
+               //如果商品数量=1，则直接把整条数据删除
+               shoppingCartMapper.deleteShoppingCart(shoppingCartList.get(0).getId());
+           }
+        }else{
+            throw new DeletionNotAllowedException(MessageConstant.SHOPPING_CART_IS_NOT_DELETE);
+        }
+
 
     }
 }
