@@ -7,4 +7,20 @@
     values(#{id},#{userId},#{consignee},#{sex},#{phone},#{provinceCode},#{provinceName},#{cityCode},#{cityName},#{districtCode},#{districtName},#{detail},#{label},#{isDefault})
 </insert>
 
+    <!--2、查询当前登录用户的所有地址信息-->
+    <select id="addressBookListByuserId" resultType="com.sky.entity.AddressBook">
+        select * from address_book
+        <where>
+            <if test="userId !=null">
+               and user_id=#{userId}
+            </if>
+            <if test="phone !=null and phone !=''">
+                and phone=#{phone}
+            </if>
+            <if test="isDefault !=null">
+                and is_default=#{isDefault}
+            </if>
+        </where>
+        order by is_default desc
+    </select>
 </mapper>

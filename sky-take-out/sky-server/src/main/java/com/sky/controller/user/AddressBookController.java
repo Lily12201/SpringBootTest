@@ -1,5 +1,6 @@
 package com.sky.controller.user;
 
+import com.sky.context.BaseContext;
 import com.sky.entity.AddressBook;
 import com.sky.result.Result;
 import com.sky.service.AddressBookService;
@@ -41,7 +42,8 @@ public class AddressBookController {
     @GetMapping("/list")
     @ApiOperation("查询当前登录用户的所有地址信息")
     public Result<List<AddressBook>> AddressBooklist(){
-
-
+        Long userId= BaseContext.getCurrentId();
+        List<AddressBook> addressBookList=addressBookService.showaddressBook(userId);
+        return Result.success(addressBookList);
     }
 }

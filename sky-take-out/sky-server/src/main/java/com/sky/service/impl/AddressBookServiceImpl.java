@@ -7,6 +7,9 @@ import com.sky.service.AddressBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
  * 地址管理服务层
  */
@@ -26,5 +29,16 @@ public class AddressBookServiceImpl implements AddressBookService {
         addressBook.setIsDefault(0);
         //调用数据层的方法
         addressBookMapper.insert(addressBook);
+    }
+
+    /**
+     * 2、查询当前登录用户的所有地址信息
+     * @return
+     */
+    @Override
+    public List<AddressBook> showaddressBook( Long userId) {
+        AddressBook addressBook = new AddressBook();
+        addressBook.setUserId(userId);
+        return addressBookMapper.addressBookListByuserId(addressBook);
     }
 }
