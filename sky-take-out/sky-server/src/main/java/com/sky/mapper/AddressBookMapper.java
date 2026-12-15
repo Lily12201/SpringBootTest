@@ -43,4 +43,10 @@ public interface AddressBookMapper {
      * @param addressBook
      */
     void updateById(AddressBook addressBook);
+
+    /**
+     * 6、根据id删除地址
+     * @param addressBook
+     */
+    void deleteById(AddressBook addressBook);
 }

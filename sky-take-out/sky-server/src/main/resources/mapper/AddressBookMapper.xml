@@ -81,4 +81,11 @@
        where  id=#{id}
         and user_id=#{userId}
     </update>
+
+    <!--6、根据id删除地址-->
+    <delete id="deleteById">
+        delete from address_book
+        where id=#{id}
+        and user_id=#{userId}
+    </delete>
 </mapper>

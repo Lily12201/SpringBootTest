@@ -84,6 +84,19 @@ public class AddressBookController {
         addressBook.setUserId(userId);
         addressBookService.updateAddressById(addressBook);
         return Result.success();
+    }
+
+    /**
+     * 6、根据id删除地址
+     * @param id
+     * @return
+     */
+    @DeleteMapping
+    @ApiOperation("根据id删除地址")
+    public Result deleteAddressById(Long id){
+        Long userId= BaseContext.getCurrentId();
+        addressBookService.deleteById(id,userId);
+        return Result.success();
 
     }
 

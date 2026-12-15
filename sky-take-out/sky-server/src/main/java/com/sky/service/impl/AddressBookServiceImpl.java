@@ -3,6 +3,7 @@ package com.sky.service.impl;
 import com.sky.context.BaseContext;
 import com.sky.entity.AddressBook;
 import com.sky.mapper.AddressBookMapper;
+import com.sky.result.Result;
 import com.sky.service.AddressBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.annotation.Id;
@@ -76,6 +77,20 @@ public class AddressBookServiceImpl implements AddressBookService {
     @Override
     public void updateAddressById(AddressBook addressBook) {
         addressBookMapper.updateById(addressBook);
+    }
+
+    /**
+     * 6、根据id删除信息
+     * @param id
+     * @param userId
+     */
+    @Override
+    public void deleteById(Long id, Long userId) {
+        AddressBook addressBook=new AddressBook();
+        addressBook.setUserId(userId);
+        addressBook.setId(id);
+        addressBookMapper.deleteById(addressBook);
+
     }
 
 
