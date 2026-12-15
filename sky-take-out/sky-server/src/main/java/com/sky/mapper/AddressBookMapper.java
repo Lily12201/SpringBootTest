@@ -30,4 +30,17 @@ public interface AddressBookMapper {
      * @return
      */
     AddressBook getByUserIdAndDefault(AddressBook addressBook);
+
+    /**
+     * 4、根据id查询地址
+     * @param addressBook
+     * @return
+     */
+    AddressBook getaddressById(AddressBook addressBook);
+
+    /**
+     * 5、根据id修改地址
+     * @param addressBook
+     */
+    void updateById(AddressBook addressBook);
 }

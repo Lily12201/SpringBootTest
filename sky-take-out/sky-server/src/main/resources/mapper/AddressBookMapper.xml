@@ -30,4 +30,55 @@
         and is_default=#{isDefault}
         limit 1
     </select>
+
+    <!--4、根据id查询地址-->
+    <select id="getaddressById" resultType="com.sky.entity.AddressBook">
+        select * from address_book where id=#{id}
+        and user_id=#{userId}
+
+    </select>
+    <!--5、根据id修改地址-->
+    <update id="updateById">
+        update address_book
+        <set>
+            <if test="consignee !=null">
+                consignee=#{consignee},
+            </if>
+            <if test="sex !=null">
+                sex=#{sex},
+            </if>
+            <if test="phone !=null">
+                phone=#{phone},
+            </if>
+            <if test="provinceCode !=null">
+                province_code=#{provinceCode},
+            </if>
+            <if test="provinceName !=null">
+               province_name=#{provinceName},
+            </if>
+            <if test="cityCode !=null">
+                city_code=#{cityCode},
+            </if>
+            <if test="cityName !=null">
+               city_name=#{cityName},
+            </if>
+            <if test="districtCode !=null">
+                district_code=#{districtCode},
+            </if>
+            <if test="districtName !=null">
+                district_name=#{districtName},
+            </if>
+            <if test="detail !=null">
+                detail=#{detail},
+            </if>
+            <if test="label !=null">
+                label=#{label},
+            </if>
+            <if test="isDefault !=null">
+                is_default=#{isDefault},
+            </if>
+        </set>
+       where  id=#{id}
+        and user_id=#{userId}
+    </update>
 </mapper>

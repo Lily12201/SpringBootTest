@@ -5,6 +5,7 @@ import com.sky.entity.AddressBook;
 import com.sky.mapper.AddressBookMapper;
 import com.sky.service.AddressBookService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -54,4 +55,28 @@ public class AddressBookServiceImpl implements AddressBookService {
         addressBook.setIsDefault(1);
         return addressBookMapper.getByUserIdAndDefault(addressBook);
     }
+    /**
+     * 4、
+     * @param id
+     * @param userId
+     * @return
+     */
+    @Override
+    public AddressBook getaddressById(Long id, Long userId) {
+        AddressBook addressBook=new AddressBook();
+        addressBook.setUserId(userId);
+        addressBook.setId(id);
+        return addressBookMapper.getaddressById(addressBook);
+    }
+
+    /**
+     * 5、根据id修改地址
+     * @param addressBook
+     */
+    @Override
+    public void updateAddressById(AddressBook addressBook) {
+        addressBookMapper.updateById(addressBook);
+    }
+
+
 }

@@ -27,4 +27,20 @@ public interface AddressBookService {
      * @return
      */
     AddressBook addressBookDefault(Long userId);
+
+    /**
+     * 4、根据id查询地址
+     * @param id
+     * @param userId
+     * @return
+     */
+    AddressBook getaddressById(Long id, Long userId);
+
+    /**
+     * 5、根据id修改地址
+     * @param addressBook
+     */
+    void updateAddressById(AddressBook addressBook);
+
+
 }

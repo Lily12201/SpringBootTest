@@ -58,6 +58,32 @@ public class AddressBookController {
         Long userId= BaseContext.getCurrentId();
         AddressBook addressBookDefault=addressBookService.addressBookDefault(userId);
         return Result.success(addressBookDefault);
+    }
+
+    /**
+     * 4、根据id查询地址:先查询回显数据，再修改
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    @ApiOperation("根据id查询地址")
+    public Result<AddressBook> getaddressById(@PathVariable Long id){
+        Long userId= BaseContext.getCurrentId();
+        AddressBook addressBook=addressBookService.getaddressById(id,userId);
+        return Result.success(addressBook);
+    }
+
+    /**
+     * 5、根据id修改地址
+     * @return
+     */
+    @PutMapping
+    @ApiOperation("根据id修改地址")
+    public Result<Void> updateAddressById(@RequestBody AddressBook addressBook){
+        Long userId= BaseContext.getCurrentId();
+        addressBook.setUserId(userId);
+        addressBookService.updateAddressById(addressBook);
+        return Result.success();
 
     }
 
