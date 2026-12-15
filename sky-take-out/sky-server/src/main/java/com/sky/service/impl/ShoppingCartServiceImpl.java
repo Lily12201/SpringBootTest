@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -74,6 +75,28 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             shoppingCartMapper.insert(shoppingCart);
         }
 
+
+    }
+
+    /**
+     * 查看购物车
+     * @return
+     */
+    @Override
+    public List<ShoppingCart> showShoppingCart() {
+        ShoppingCart  shoppingCart=new ShoppingCart();
+        shoppingCart.setUserId(BaseContext.getCurrentId());
+        List<ShoppingCart> shoppingCartList=shoppingCartMapper.selectShoppingCartByUserId(shoppingCart);
+        return shoppingCartList;
+    }
+
+    /**
+     * 清空购物车
+     * @param currentId
+     */
+    @Override
+    public void clearShoppingCart(Long currentId) {
+        shoppingCartMapper.deleteByUserId(currentId);
 
     }
 }
