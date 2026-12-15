@@ -46,4 +46,19 @@ public class AddressBookController {
         List<AddressBook> addressBookList=addressBookService.showaddressBook(userId);
         return Result.success(addressBookList);
     }
+
+    /**
+     * 3、查询默认地址
+     * 注意：这里默认地址只能有一个，所以查询的数据只能是一个结构，不用集合接收
+     * @return
+     */
+    @GetMapping("default")
+    @ApiOperation("查询默认地址")
+    public Result<AddressBook> addressBookByDefault(){
+        Long userId= BaseContext.getCurrentId();
+        AddressBook addressBookDefault=addressBookService.addressBookDefault(userId);
+        return Result.success(addressBookDefault);
+
+    }
+
 }

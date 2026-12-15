@@ -41,4 +41,17 @@ public class AddressBookServiceImpl implements AddressBookService {
         addressBook.setUserId(userId);
         return addressBookMapper.addressBookListByuserId(addressBook);
     }
+
+    /**
+     * 3、查询默认地址
+     * @param userId
+     * @return
+     */
+    @Override
+    public AddressBook addressBookDefault(Long userId) {
+        AddressBook addressBook = new AddressBook();
+        addressBook.setUserId(userId);
+        addressBook.setIsDefault(1);
+        return addressBookMapper.getByUserIdAndDefault(addressBook);
+    }
 }

@@ -23,4 +23,11 @@
         </where>
         order by is_default desc
     </select>
+
+    <!--3、查询默认地址-->
+    <select id="getByUserIdAndDefault" resultType="com.sky.entity.AddressBook">
+        select * from address_book where user_id=#{userId}
+        and is_default=#{isDefault}
+        limit 1
+    </select>
 </mapper>

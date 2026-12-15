@@ -23,4 +23,11 @@ public interface AddressBookMapper {
      * @return
      */
     List<AddressBook> addressBookListByuserId(AddressBook addressBook);
+
+    /**
+     * 3、查询默认地址
+     * @param addressBook
+     * @return
+     */
+    AddressBook getByUserIdAndDefault(AddressBook addressBook);
 }

@@ -10,14 +10,21 @@ import java.util.List;
 public interface AddressBookService {
 
     /**
-     * 新增地址
+     * 1、新增地址
      * @param addressBook
      */
     void addaddressBookByuserId(AddressBook addressBook);
 
     /**
-     * 查询当前登录用户的所有地址信息:根据当前登录的用户ID查询所有地址信息
+     * 2、查询当前登录用户的所有地址信息:根据当前登录的用户ID查询所有地址信息
      * @return
      */
     List<AddressBook> showaddressBook(Long userId);
+
+    /**
+     * 3、查询默认地址
+     * @param userId
+     * @return
+     */
+    AddressBook addressBookDefault(Long userId);
 }
