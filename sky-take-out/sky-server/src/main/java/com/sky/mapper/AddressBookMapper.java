@@ -49,4 +49,16 @@ public interface AddressBookMapper {
      * @param addressBook
      */
     void deleteById(AddressBook addressBook);
+
+    /**
+     * 7、把当前登录用户的所有地址设置为非默认状态
+     * @param addressBook
+     */
+    void updateDefaultByUserId(AddressBook addressBook);
+
+    /**
+     * 7、设置默认地址
+     * @param addressBook
+     */
+    void updateDefault(AddressBook addressBook);
 }

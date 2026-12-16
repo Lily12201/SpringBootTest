@@ -93,5 +93,22 @@ public class AddressBookServiceImpl implements AddressBookService {
 
     }
 
+    /**
+     * 7、设置默认地址
+     * @param addressBook
+     */
+    @Override
+    public void setDefault(AddressBook addressBook) {
+        //1、先把所有的地址状态改成0，避免新旧默认地址重复，有多个默认地址
+        addressBook.setIsDefault(0);
+        addressBook.setUserId(BaseContext.getCurrentId());
+        addressBookMapper.updateDefaultByUserId(addressBook);
+
+        //2、设置新的默认地址
+        addressBook.setIsDefault(1);
+        addressBookMapper.updateDefault(addressBook);
+
+    }
+
 
 }

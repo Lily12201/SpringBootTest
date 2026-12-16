@@ -97,7 +97,21 @@ public class AddressBookController {
         Long userId= BaseContext.getCurrentId();
         addressBookService.deleteById(id,userId);
         return Result.success();
-
     }
 
+    /**
+     * 7、设置默认地址
+     * 也就是修改一下地址状态
+     * @param addressBook
+     * @return
+     */
+    @PutMapping("/default")
+    @ApiOperation("设置默认地址")
+    public Result setDefault(@RequestBody AddressBook addressBook){
+        log.info("设置默认地址：{}",addressBook);
+        Long userId= BaseContext.getCurrentId();
+        addressBook.setUserId(userId);
+        addressBookService.setDefault(addressBook);
+        return Result.success();
+    }
 }

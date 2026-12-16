@@ -48,4 +48,10 @@ public interface AddressBookService {
      * @param userId
      */
     void deleteById(Long id, Long userId);
+
+    /**
+     * 7、设置默认地址
+     * @param addressBook
+     */
+    void setDefault(AddressBook addressBook);
 }

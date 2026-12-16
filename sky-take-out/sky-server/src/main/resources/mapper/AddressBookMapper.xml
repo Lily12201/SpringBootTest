@@ -88,4 +88,37 @@
         where id=#{id}
         and user_id=#{userId}
     </delete>
+
+    <!--7、把当前登录用户的所有地址设置为非登录状态-->
+    <update id="updateDefaultByUserId">
+        update address_book set is_default=#{isDefault}
+        where user_id=#{userId}
+    </update>
+
+    <!--7、设置默认地址-->
+    <update id="updateDefault">
+        update address_book
+        <set>
+            <if test="consignee !=null">
+                consignee=#{consignee},
+            </if>
+            <if test="sex !=null">
+                sex=#{sex},
+            </if>
+            <if test="phone !=null">
+                phone=#{phone},
+            </if>
+            <if test="detail !=null">
+                detail=#{detail},
+            </if>
+            <if test="label !=null">
+                label=#{label},
+            </if>
+            <if test="isDefault !=null">
+                is_default=#{isDefault},
+            </if>
+        </set>
+         where id=#{id}
+        and user_id=#{userId}
+    </update>
 </mapper>
