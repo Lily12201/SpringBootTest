@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.sky.constant.StatusConstant;
 import com.sky.context.BaseContext;
 import com.sky.entity.AddressBook;
 import com.sky.mapper.AddressBookMapper;
@@ -8,6 +9,7 @@ import com.sky.service.AddressBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -28,9 +30,17 @@ public class AddressBookServiceImpl implements AddressBookService {
         //根据上下文拿到当前登录的用户ID，不能直接使用从前端使用的值
         addressBook.setUserId(BaseContext.getCurrentId());
         //新增的地址不是默认地址
-        addressBook.setIsDefault(0);
-        //调用数据层的方法
-        addressBookMapper.insert(addressBook);
+        addressBook.setIsDefault(StatusConstant.DISABLE);
+        //需要将第一个新增地址设置为默认地址,需要新增地址的ID，然后设置地址状态，需要用数据回显
+        //判断当前用户是否是第一次新增地址
+        List<AddressBook> addressBookList=addressBookMapper.addressBookListByuserId(addressBook);
+        if(addressBookList.size() == 0){
+            //将新增的地址设置为默认地址
+            addressBook.setIsDefault(StatusConstant.ENABLE);
+            //调用数据层的方法
+            addressBookMapper.insert(addressBook);
+        }
+
     }
 
     /**
@@ -57,7 +67,7 @@ public class AddressBookServiceImpl implements AddressBookService {
         return addressBookMapper.getByUserIdAndDefault(addressBook);
     }
     /**
-     * 4、
+     * 4、根据id查询地址
      * @param id
      * @param userId
      * @return
@@ -80,16 +90,44 @@ public class AddressBookServiceImpl implements AddressBookService {
     }
 
     /**
-     * 6、根据id删除信息
+     * 6、根据id删除地址信息
      * @param id
      * @param userId
      */
     @Override
+    @Transactional
     public void deleteById(Long id, Long userId) {
         AddressBook addressBook=new AddressBook();
         addressBook.setUserId(userId);
         addressBook.setId(id);
+        //通过id可以获取当前的地址信息，判断当前的地址是否是默认地址，删除的是默认地址，要删除之后设置新的默认地址
+        //否的话就直接删了即可
+        //1、先获取要删除的地址信息
+        AddressBook addressBook1=addressBookMapper.getaddressById(addressBook);
+        //查不到就结束
+        if(addressBook1 == null){
+            return;
+        }
+        //2、删除前是默认地址状态
+        Integer isDefault=addressBook1.getIsDefault();
+        //3、删除地址
         addressBookMapper.deleteById(addressBook);
+        //4、删除的是默认地址，设置新的地址
+        if(isDefault !=null&&isDefault==1){
+            //获取所有的地址
+            List<AddressBook> addressBookList=addressBookMapper.addressBookListByuserId(addressBook);
+            if(addressBookList !=null && addressBookList.size()>0){
+                //封装“要修改哪一条、改成什么”
+                AddressBook newDefault=new AddressBook();
+                //拿到所有地址中的第一个地址和id
+                newDefault.setId(addressBookList.get(0).getId());
+                //限定只能修改当前登录用户的地址
+                newDefault.setUserId(userId);
+                newDefault.setIsDefault(StatusConstant.ENABLE);
+                addressBookMapper.updateById(newDefault);
+            }
+        }
+
 
     }
 
