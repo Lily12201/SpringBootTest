@@ -5,6 +5,7 @@ import com.sky.entity.OrderDetail;
 import com.sky.entity.Orders;
 import com.sky.vo.OrderSubmitVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -21,5 +22,17 @@ public interface OrderMapper {
      */
     void insert(Orders orders);
 
+    /**
+     * 2、根据订单号查询订单
+     * @param orderNumber
+     * @return
+     */
+    @Select("select * from orders where number=#{number}")
+    Orders getByNumber(String orderNumber);
 
+    /**
+     * 3、更新订单数据
+     * @param orders
+     */
+    void update(Orders orders);
 }
