@@ -21,7 +21,7 @@
                 and is_default=#{isDefault}
             </if>
         </where>
-        order by is_default desc，id desc
+        order by is_default desc,id desc
     </select>
 
     <!--3、查询默认地址-->
@@ -34,8 +34,6 @@
     <!--4、根据id查询地址-->
     <select id="getaddressById" resultType="com.sky.entity.AddressBook">
         select * from address_book where id=#{id}
-        and user_id=#{userId}
-
     </select>
     <!--5、根据id修改地址-->
     <update id="updateById">

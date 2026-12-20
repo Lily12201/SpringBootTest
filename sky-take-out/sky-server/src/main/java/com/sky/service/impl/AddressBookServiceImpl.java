@@ -74,10 +74,13 @@ public class AddressBookServiceImpl implements AddressBookService {
      */
     @Override
     public AddressBook getaddressById(Long id, Long userId) {
-        AddressBook addressBook=new AddressBook();
-        addressBook.setUserId(userId);
-        addressBook.setId(id);
-        return addressBookMapper.getaddressById(addressBook);
+        //、只根据地址id查询
+        AddressBook addressBook = addressBookMapper.getaddressById(id);
+        //判断地址是否存在，以及是否属于当前用户
+        if(addressBook == null || !addressBook.getUserId().equals(userId)){
+            return null;
+        }
+        return addressBook;
     }
 
     /**
@@ -97,22 +100,25 @@ public class AddressBookServiceImpl implements AddressBookService {
     @Override
     @Transactional
     public void deleteById(Long id, Long userId) {
+
+        //通过id可以获取当前的地址信息，判断当前的地址是否是默认地址，删除的是默认地址，要删除之后设置新的默认地址
+        //否的话就直接删了即可
+        //1、先根据id查询地址
+        AddressBook addressBook1=addressBookMapper.getaddressById(id);
+        //2、地址不存在，或者不属于当前用户，查不到就结束
+        if(addressBook1 == null || !addressBook1.getUserId().equals(userId)){
+            return;
+        }
+        //3、封装删除条件
         AddressBook addressBook=new AddressBook();
         addressBook.setUserId(userId);
         addressBook.setId(id);
-        //通过id可以获取当前的地址信息，判断当前的地址是否是默认地址，删除的是默认地址，要删除之后设置新的默认地址
-        //否的话就直接删了即可
-        //1、先获取要删除的地址信息
-        AddressBook addressBook1=addressBookMapper.getaddressById(addressBook);
-        //查不到就结束
-        if(addressBook1 == null){
-            return;
-        }
-        //2、删除前是默认地址状态
+
+        //4、、记录删除前是默认地址状态
         Integer isDefault=addressBook1.getIsDefault();
-        //3、删除地址
+        //5、删除地址
         addressBookMapper.deleteById(addressBook);
-        //4、删除的是默认地址，设置新的地址
+        //6、删除的是默认地址，设置新的地址
         if(isDefault !=null&&isDefault==1){
             //获取所有的地址
             List<AddressBook> addressBookList=addressBookMapper.addressBookListByuserId(addressBook);

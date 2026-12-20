@@ -1,0 +1,125 @@
+package com.sky.service.impl;
+
+import com.sky.constant.MessageConstant;
+import com.sky.context.BaseContext;
+import com.sky.dto.OrdersSubmitDTO;
+import com.sky.entity.AddressBook;
+import com.sky.entity.OrderDetail;
+import com.sky.entity.Orders;
+import com.sky.entity.ShoppingCart;
+import com.sky.exception.AddressBookBusinessException;
+import com.sky.mapper.AddressBookMapper;
+import com.sky.mapper.OrderDetailMapper;
+import com.sky.mapper.OrderMapper;
+import com.sky.mapper.ShoppingCartMapper;
+import com.sky.service.OrderService;
+import com.sky.vo.OrderSubmitVO;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 订单管理服务层实现类
+ */
+@Service
+public class OrderServiceImpl implements OrderService {
+
+    @Autowired
+    private AddressBookMapper addressBookMapper;
+    @Autowired
+    private ShoppingCartMapper shoppingCartMapper;
+    @Autowired
+    private OrderMapper orderMapper;
+    @Autowired
+    private OrderDetailMapper orderDetailMapper;
+
+    /**
+     * 1、用户下单
+     * @param ordersSubmitDTO
+     * @return
+     */
+    @Override
+    public OrderSubmitVO submit(OrdersSubmitDTO ordersSubmitDTO) {
+        //1、校验地址是否为空，为空抛出异常不能下单
+        //调用AddressBook去根据Id查询所有的地址（根据传过来的地址id去查询地址信息）
+        AddressBook addressBook=addressBookMapper.getaddressById(ordersSubmitDTO.getAddressBookId());
+        //判断返回报对象的数据
+        if(addressBook==null){
+            //抛出异常，用户地址为空，不能下单
+            throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
+        }
+        //2、校验购物车是否为空，为空抛出异常不能下单
+        //获取当前登录用户id，再通过登录用户查询当前用户的购物车
+        Long userId= BaseContext.getCurrentId();
+        //实例化购物车对象
+        ShoppingCart shoppingCart=new ShoppingCart();
+        //设置用户Id
+        shoppingCart.setUserId(userId);
+        //查询购物车信息
+       List<ShoppingCart> shoppingCartList=shoppingCartMapper.selectShoppingCartByUserId(shoppingCart);
+       //判断是否为空，为空抛出异常，不能下单
+        if(shoppingCartList==null||shoppingCartList.isEmpty()){
+            throw new AddressBookBusinessException(MessageConstant.SHOPPING_CART_IS_NULL);
+        }
+        //3、插入订单
+        //实例化订单
+        Orders orders=new Orders();
+        //属性拷贝
+        BeanUtils.copyProperties(ordersSubmitDTO,orders);
+        //插入订单需要的参数
+        //插入订单时间（订单生成时间/修改时间）
+        orders.setOrderTime(LocalDateTime.now());
+        //插入支付状态（未支付）
+        orders.setPayStatus(Orders.UN_PAID);
+        //插入订单状态（待付款）
+        orders.setStatus(Orders.PENDING_PAYMENT);
+        //插入订单号（通过java自带时间设置，类型转化为String ）
+        orders.setNumber(String.valueOf(System.currentTimeMillis()));
+        //插入手机号
+        orders.setPhone(addressBook.getPhone());
+        //插入收货人
+        orders.setConsignee(addressBook.getConsignee());
+        //插入用户id
+        orders.setUserId(userId);
+        //插入详细地址信息
+        orders.setAddress(addressBook.getDetail());
+        //插入订单，并且数据回显
+        orderMapper.insert(orders);
+        //4、插入订单明细
+        //批量插入订单明细
+        //创建list集合
+        List<OrderDetail>  orderDetailList=new ArrayList<>();
+        //for循环
+        for(ShoppingCart cart:shoppingCartList){
+            OrderDetail orderDetail=new OrderDetail();
+            //设置订单详情ID（从新增订单数据中回显ID）
+            orderDetail.setOrderId(orders.getId());
+            //属性拷贝
+            BeanUtils.copyProperties(cart,orderDetail);
+            //将设置好的订单对象放入集合中
+            orderDetailList.add(orderDetail);
+            //批量插入订单详情
+            orderDetailMapper.insertBatch(orderDetailList);
+        }
+        //5、清空购物车
+        shoppingCartMapper.clear(userId);
+        //6、封装返回数据
+        //创建放回数组
+        OrderSubmitVO orderSubmitVO=new OrderSubmitVO();
+        //返回组装数据
+        //下单时间
+        orderSubmitVO.setOrderTime(orders.getOrderTime());
+        //订单总金额
+        orderSubmitVO.setOrderAmount(orders.getAmount());
+        //订单号
+        orderSubmitVO.setOrderNumber(orders.getNumber());
+        //订单id
+        orderSubmitVO.setId(orders.getId());
+        //返回组装数据
+        return orderSubmitVO;
+    }
+}

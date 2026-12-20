@@ -33,10 +33,10 @@ public interface AddressBookMapper {
 
     /**
      * 4、根据id查询地址
-     * @param addressBook
+     * @param  id
      * @return
      */
-    AddressBook getaddressById(AddressBook addressBook);
+    AddressBook getaddressById(Long id);
 
     /**
      * 5、根据id修改地址
