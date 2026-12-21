@@ -33,4 +33,9 @@ public class MessageConstant {
     public static final String DISHSTATUS_IS_FAILED="停售菜品不能加入套餐！";
     public static final String USERNAME_IS_USERD="用户名已经存在";
     public static final String OLDPASSWORD_ERROR="原始密码错误！";
+    public static final String OTHERS_ORDER_NOTCANCEL="不能取消别人的订单";
+    public static final String ORDERS_ACCEPT="订单已接单或派送中，请联系商家协商取消！";
+    public static final String ORDERS_CANCELED="订单已取消";
+    public static final String ORDERS_COMPLETED="订单已完成，请使用申请退款功能";
+    public static final String NOW_ORDERS_NOTCANCEL="当前订单不支持取消";
 }

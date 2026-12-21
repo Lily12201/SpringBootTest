@@ -15,6 +15,7 @@ import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ShoppingCartMapper;
 import com.sky.service.OrderService;
+import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
@@ -40,6 +41,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderMapper orderMapper;
     @Autowired
     private OrderDetailMapper orderDetailMapper;
+    @Autowired
+    private WeChatPayUtil weChatPayUtil;
 
     /**
      * 1、用户下单
@@ -184,11 +187,53 @@ public class OrderServiceImpl implements OrderService {
         }
         //4、根据回显的订单id，查询订单明细
         List<OrderDetail> orderDetailList=orderDetailMapper.getByOrderId(id);
-        
+
         //5、组装返回数据OrderVO
         OrderVO orderVO=new OrderVO();
         BeanUtils.copyProperties(orders,orderVO);
         orderVO.setOrderDetailList(orderDetailList);
         return orderVO;
+    }
+
+    /**
+     * 4、根据订单id取消订单
+     * @param id
+     */
+    @Override
+    public void cancelById(Long id) {
+        //1、先根据id查询订单
+        Orders orders=orderMapper.getById(id);
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //2、校验：是不是当前登录用户自己的订单
+        if(!orders.getUserId().equals(BaseContext.getCurrentId())){
+            throw new OrderBusinessException(MessageConstant.OTHERS_ORDER_NOTCANCEL);
+        }
+        //3、判断订单的状态：是不是已经支付且未接单
+        Integer status=orders.getStatus();
+        if(Orders.TO_BE_CONFIRMED.equals(status)){
+            //待接单，微信退款+更新订单
+            //原本真实项目中，这部分要调用后台系统生成的订单编号（商户订单），去真实退款
+            //微信那边也有自己的transactionId（微信支付单号），微信生成的，退款的时候，微信退款接口需要传入这个商户订单号，用来定位这笔支付记录
+            //但是，目前本地模拟，不需要真实调用微信退款，这时业务上表示“退款成功”
+            //（1）更新订单状态
+            orders.setStatus(Orders.CANCELLED);
+            //（2）取消原因
+            orders.setCancelReason("用户主动取消");
+            //（3）取消时间
+            orders.setCancelTime(LocalDateTime.now());
+            //(4)调用更新订单后的数据
+            orderMapper.update(orders);
+        }else if(Orders.CONFIRMED.equals(status)||Orders.DELIVERY_IN_PROGRESS.equals(status)){
+            throw new OrderBusinessException(MessageConstant.ORDERS_ACCEPT);
+        } else if (Orders.CANCELLED.equals(status)) {
+            throw new OrderBusinessException(MessageConstant.ORDERS_CANCELED);
+        }else if(Orders.COMPLETED.equals(status)){
+            throw new OrderBusinessException(MessageConstant.ORDERS_COMPLETED);
+        }else{
+            throw new OrderBusinessException(MessageConstant.NOW_ORDERS_NOTCANCEL);
+        }
+
     }
 }
