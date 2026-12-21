@@ -44,5 +44,16 @@
         </set>
         where id = #{id}
     </update>
-
+<!--5、历史订单查询：分页查询-->
+    <!--因为历史订单按照：全部订单、待付款、退款三种类型分类，所以要根据订单状态分类-->
+    <select id="pageQuery" resultType="com.sky.entity.Orders">
+        select * from orders
+        <where>
+            user_id=#{userId}
+            <if test="status !=null">
+                and status=#{status}
+            </if>
+        </where>
+        order by order_time desc
+    </select>
 </mapper>

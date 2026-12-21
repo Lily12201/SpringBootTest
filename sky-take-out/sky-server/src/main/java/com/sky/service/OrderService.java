@@ -1,7 +1,9 @@
 package com.sky.service;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
@@ -33,8 +35,15 @@ public interface OrderService {
     OrderVO getOrderDetailById(Long id);
 
     /**
-     * 根据id取消订单
+     * 4、根据id取消订单
      * @param id
      */
     void cancelById(Long id);
+
+    /**
+     * 5、历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    PageResult pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
 }

@@ -1,8 +1,10 @@
 package com.sky.controller.user;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.mapper.OrderMapper;
+import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
@@ -75,4 +77,17 @@ public class OrderController {
         orderService.cancelById(id);
         return Result.success();
    }
+
+    /**
+     * 5、查询历史订单
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @GetMapping ("/historyOrders")
+    @ApiOperation("历史订单查询")
+    public Result<PageResult> histroyOrders(OrdersPageQueryDTO ordersPageQueryDTO){
+       log.info("历史订单查询:{}",ordersPageQueryDTO);
+       PageResult pageResult=orderService.pageQuery(ordersPageQueryDTO);
+       return Result.success(pageResult);
+    }
 }

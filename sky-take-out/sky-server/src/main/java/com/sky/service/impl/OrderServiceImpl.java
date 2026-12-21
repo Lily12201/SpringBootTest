@@ -1,7 +1,10 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.AddressBook;
@@ -14,6 +17,7 @@ import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ShoppingCartMapper;
+import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
@@ -235,5 +239,34 @@ public class OrderServiceImpl implements OrderService {
             throw new OrderBusinessException(MessageConstant.NOW_ORDERS_NOTCANCEL);
         }
 
+    }
+
+    /**
+     * 5、历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult pageQuery(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //1、获取当前登录用户id放入OTO中，以登录用户为准，防止全段篡改越权
+        ordersPageQueryDTO.setUserId(BaseContext.getCurrentId());
+
+        //2、分页，使用PageHelper的方法
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        Page<Orders>pageData=orderMapper.pageQuery(ordersPageQueryDTO);
+        //3、创建返回的集合OrderVO,用来放存放组装好的OrderVO,把orderDetailList数据属性拷贝到其中
+        //循环遍历分页查询查到每一条Orders数据
+        List<OrderVO> orderVOList=new ArrayList<>();
+        for(Orders orders:pageData){
+            //创建OrderVO对象，VO用来封装订单基础信息+订单详情列表
+            OrderVO orderVO=new OrderVO();
+            BeanUtils.copyProperties(orders,orderVO);
+            //根据当前的订单id，查询对应的订单明细，存放入VO的明细集合
+            orderVO.setOrderDetailList(orderDetailMapper.getByOrderId(orders.getId()));
+            //把组装好的VO添加到结果集合
+            orderVOList.add(orderVO);
+        }
+        //封装踪迹了数和VO数，返回分页结果
+        return new PageResult(pageData.getTotal(),orderVOList);
     }
 }
