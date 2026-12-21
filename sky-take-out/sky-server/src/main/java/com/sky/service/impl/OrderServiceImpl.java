@@ -17,6 +17,7 @@ import com.sky.mapper.ShoppingCartMapper;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -161,5 +162,33 @@ public class OrderServiceImpl implements OrderService {
         //设置已经付款
         orderPaymentVO.setPackageStr(String.valueOf(Orders.PAID));
         return orderPaymentVO;
+    }
+
+    /**
+     * 根据订单id查询订单详情
+     * @param id
+     * @return
+     */
+    @Override
+    public OrderVO getOrderDetailById(Long id) {
+        //1、直接调用数据层查询订单详情
+        Orders orders=orderMapper.getById(id);
+
+        //2、查询后判断是否为空，为空，抛出异常
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //3、这里做个限定，只能查的登录人自己的，不能查别人的
+        if(!orders.getUserId().equals(BaseContext.getCurrentId())){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //4、根据回显的订单id，查询订单明细
+        List<OrderDetail> orderDetailList=orderDetailMapper.getByOrderId(id);
+        
+        //5、组装返回数据OrderVO
+        OrderVO orderVO=new OrderVO();
+        BeanUtils.copyProperties(orders,orderVO);
+        orderVO.setOrderDetailList(orderDetailList);
+        return orderVO;
     }
 }
