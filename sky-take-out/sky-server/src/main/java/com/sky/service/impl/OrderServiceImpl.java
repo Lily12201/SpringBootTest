@@ -307,4 +307,23 @@ public class OrderServiceImpl implements OrderService {
         }
 
     }
+
+    //——————————————————————————————以下是管理端：订单管理接口——————————————————————————
+
+
+    @Override
+    public PageResult pageSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //1、利用PageHelper的方法分页查询
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        Page<Orders>pageData=orderMapper.pageQuerySearch(ordersPageQueryDTO);
+        //2、调用数据层查询订单orders表：此时不用查详情，后面另写一个方法查询详情
+        //根据返回数据里有orderDishes数值，所有要把OrderVO数据拷贝到Orders中
+        List<OrderVO> orderVOList=new ArrayList<>();
+        for(Orders orders:pageData){
+            OrderVO orderVO=new OrderVO();
+            BeanUtils.copyProperties(orders,orderVO);
+            orderVOList.add(orderVO);
+        }
+        return new PageResult(pageData.getTotal(),orderVOList);
+    }
 }

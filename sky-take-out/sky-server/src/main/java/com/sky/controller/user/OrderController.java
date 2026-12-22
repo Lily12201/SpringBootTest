@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 订单接口控制层
  */
-@RestController
+@RestController("userOrderController")
 @RequestMapping("/user/order")
 @Api("C端：订单接口")
 @Slf4j

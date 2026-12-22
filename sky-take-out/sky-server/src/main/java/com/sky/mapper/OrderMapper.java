@@ -52,4 +52,13 @@ public interface OrderMapper {
      * @return
      */
     Page<Orders> pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    //——————————————————————————————————以下是管理端：订单接口管理——————————————————————
+
+    /**
+     * 1、订单搜索
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    Page<Orders> pageQuerySearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }
