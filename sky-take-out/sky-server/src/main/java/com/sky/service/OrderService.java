@@ -54,7 +54,7 @@ public interface OrderService {
      */
     void repeatOrder(Long id);
 
-    //——————————————————————————————————以下是管理端：接口管理额等方法——————————————————————————
+    //——————————————————————————————————以下是管理端：接口管理额等方法————————————————————————————
 
     /**
      * 1、订单搜索
@@ -62,4 +62,11 @@ public interface OrderService {
      * @return
      */
     PageResult pageSearch(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    /**
+     * 2、查询订单详情
+     * @param id
+     * @return
+     */
+    OrderVO orderDetail(Long id);
 }
