@@ -46,4 +46,11 @@ public interface OrderService {
      * @return
      */
     PageResult pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    /**
+     * 6、再来一单
+     * @param id
+     * @return
+     */
+    void repeatOrder(Long id);
 }

@@ -38,4 +38,6 @@ public class MessageConstant {
     public static final String ORDERS_CANCELED="订单已取消";
     public static final String ORDERS_COMPLETED="订单已完成，请使用申请退款功能";
     public static final String NOW_ORDERS_NOTCANCEL="当前订单不支持取消";
+    public static final String NOT_OPERATE_ORDER="无权操作此订单！";
+    public static final String NOT_FIND_DETAILORDER="订单没有商品，无法再来一单！";
 }

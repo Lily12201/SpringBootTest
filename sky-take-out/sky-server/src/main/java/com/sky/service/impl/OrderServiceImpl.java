@@ -113,9 +113,11 @@ public class OrderServiceImpl implements OrderService {
             BeanUtils.copyProperties(cart,orderDetail);
             //将设置好的订单对象放入集合中
             orderDetailList.add(orderDetail);
-            //批量插入订单详情
-            orderDetailMapper.insertBatch(orderDetailList);
+
         }
+        //批量插入订单详情
+        orderDetailMapper.insertBatch(orderDetailList);
+
         //5、清空购物车
         shoppingCartMapper.clear(userId);
         //6、封装返回数据
@@ -268,5 +270,41 @@ public class OrderServiceImpl implements OrderService {
         }
         //封装踪迹了数和VO数，返回分页结果
         return new PageResult(pageData.getTotal(),orderVOList);
+    }
+
+    /**
+     * 6、再来一单
+     * @param id
+     * @return
+     */
+    @Override
+    public void repeatOrder(Long id) {
+        //1、根据id查询对应的旧订单，再来一单
+        Orders oldOrders=orderMapper.getById(id);
+        if(oldOrders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //2、用户校验：登录用户只能操作自己的
+        Long currentId=BaseContext.getCurrentId();
+        if (!oldOrders.getUserId().equals(currentId)) {
+            throw new OrderBusinessException(MessageConstant.NOT_OPERATE_ORDER);
+        }
+        //3、根据id查询订单明细
+        List<OrderDetail> orderDetailList=orderDetailMapper.getByOrderId(id);
+        if(orderDetailList==null||orderDetailList.isEmpty()){
+            throw new OrderBusinessException(MessageConstant.NOT_FIND_DETAILORDER);
+        }
+        //4、把查到的旧订单菜品批量添加到购物车，返回成功，前端跳到下单页面，用户可以添加别的商品，选择新地址等，走submit下单
+        //地址可以重新选择，先跳到下单页面，把商品列表回填到购物车，返回商品明细
+        //地址可以由用户自己重新选
+        //菜品：下架的商品/没有库存商品不能购买，还可以添加新的商品到购物车（商品下架/没库存已经在submitOrder中校验过了）
+        //批量加入购物车
+        for(OrderDetail order:orderDetailList){
+            ShoppingCart cart=new ShoppingCart();
+            BeanUtils.copyProperties(order,cart);
+            cart.setUserId(BaseContext.getCurrentId());
+            shoppingCartMapper.insert(cart);
+        }
+
     }
 }
