@@ -40,5 +40,5 @@ public class MessageConstant {
     public static final String NOW_ORDERS_NOTCANCEL="当前订单不支持取消";
     public static final String NOT_OPERATE_ORDER="无权操作此订单！";
     public static final String NOT_FIND_DETAILORDER="订单没有商品，无法再来一单！";
-    public static final String NOT_CONFRIM="当前订单状态不能接单";
+    public static final String NOT_CONFRIM="当前订单状态不能接单/拒单";
 }
