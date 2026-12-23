@@ -420,5 +420,41 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.update(orders);
     }
 
+    /**
+     * 6、取消订单
+     * @param ordersCancelDTO
+     */
+    @Override
+    public void cancel(OrdersCancelDTO ordersCancelDTO) {
+        //1、获取订单
+        Long id=ordersCancelDTO.getId();
+        Orders orders=orderMapper.getById(id);
+        //2、校验订单
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        //3、按照待付款、待派送、派送中、已完成状态可以取消订单
+        if(!orders.getStatus().equals(Orders.PENDING_PAYMENT)&&
+        !orders.getStatus().equals(Orders.CONFIRMED)&&
+        !orders.getStatus().equals(Orders.DELIVERY_IN_PROGRESS)&&
+        !orders.getStatus().equals(Orders.COMPLETED)){
+            throw new OrderBusinessException(MessageConstant.NOT_CANCEL);
+        }
+
+        //4、本地模拟退款
+        if(orders.getStatus().equals(Orders.PAID)){
+            //模拟退款成功
+            orders.setStatus(Orders.REFUND);
+        }
+        //5、修改订单
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelTime(LocalDateTime.now());
+        orders.setCancelReason(ordersCancelDTO.getCancelReason());
+
+        orderMapper.update(orders);
+
+    }
+
 
 }
