@@ -61,4 +61,11 @@ public interface OrderMapper {
      * @return
      */
     Page<Orders> pageQuerySearch(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    /**
+     * 3、各个状态订单数量——待接单
+     * @param status
+     * @return
+     */
+    Integer countStatus(Integer status);
 }

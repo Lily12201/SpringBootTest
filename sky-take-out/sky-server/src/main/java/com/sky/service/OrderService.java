@@ -4,9 +4,7 @@ import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.result.PageResult;
-import com.sky.vo.OrderPaymentVO;
-import com.sky.vo.OrderSubmitVO;
-import com.sky.vo.OrderVO;
+import com.sky.vo.*;
 
 /**
  * 订单管理服务层接口
@@ -69,4 +67,11 @@ public interface OrderService {
      * @return
      */
     OrderVO orderDetail(Long id);
+    /**
+     * 3、各个状态的订单数量统计
+     * @return
+     */
+    OrderStatisticsVO statistics();
+
+
 }
