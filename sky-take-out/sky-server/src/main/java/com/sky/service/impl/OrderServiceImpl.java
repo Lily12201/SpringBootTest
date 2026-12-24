@@ -478,5 +478,29 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.update(orders);
     }
 
+    /**
+     * 8、完成订单
+     * @param id
+     */
+    @Override
+    public void complete(Long id) {
+        //1、查询订单
+        Orders orders=orderMapper.getById(id);
+        //校验是否有订单
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //3、校验订单状态，必须为配送中
+        if(!orders.getStatus().equals(Orders.DELIVERY_IN_PROGRESS)){
+            throw new OrderBusinessException(MessageConstant.NOT_COMPLETE);
+        }
+        //4、修改为已完成
+        orders.setStatus(Orders.COMPLETED);
+        //5、设置完成时间-即送达时间
+        orders.setDeliveryTime(LocalDateTime.now());
+        //6、更新订单
+        orderMapper.update(orders);
+    }
+
 
 }
