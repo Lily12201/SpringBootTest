@@ -4,6 +4,8 @@ import com.sky.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Map;
+
 /**
  * 用户数据层接口
  */
@@ -23,4 +25,7 @@ public interface UserMapper {
      * @param user
      */
     void insert(User user);
+
+//—————————————————————————工作台：计算新增用户数量——————————————————————————
+    Integer countByMap(Map map);
 }

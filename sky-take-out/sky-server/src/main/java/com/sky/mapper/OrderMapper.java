@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 订单管理数据层接口
@@ -68,4 +69,19 @@ public interface OrderMapper {
      * @return
      */
     Integer countStatus(Integer status);
+    //————————————————————————————————工作台接口：查询一天的订单数量————————————————————————
+
+    /**
+     * 1、今日订单总数量
+     * @param map
+     * @return
+     */
+    Integer countByMap(Map map);
+
+    /**
+     * 2、今日总营业额
+     * @param map
+     * @return
+     */
+    Double sumByMap(Map map);
 }
