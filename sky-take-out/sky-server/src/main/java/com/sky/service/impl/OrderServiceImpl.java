@@ -456,5 +456,27 @@ public class OrderServiceImpl implements OrderService {
 
     }
 
+    /**
+     * 7、派送订单
+     * @param id
+     */
+    @Override
+    public void delivery(Long id) {
+        //1、根据id查询订单
+        Orders orders=orderMapper.getById(id);
+        //2、判断订单是否存在
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        //3、判断当前订单状态：必须是已经接单（待派送）
+        if(!orders.getStatus().equals(Orders.CONFIRMED)){
+            throw new OrderBusinessException(MessageConstant.NOT_DELIvERY);
+        }
+        //4、修改为派送中
+        orders.setStatus(Orders.DELIVERY_IN_PROGRESS);
+        //5、更新订单
+        orderMapper.update(orders);
+    }
+
 
 }
