@@ -9,6 +9,7 @@ import com.sky.service.WorkspaceService;
 import com.sky.vo.BusinessDataVO;
 import com.sky.vo.DishOverViewVO;
 import com.sky.vo.OrderOverViewVO;
+import com.sky.vo.SetmealOverViewVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -125,4 +126,24 @@ public class WorkspaceServiceImpl  implements WorkspaceService {
                 .discontinued(discontinued)
                 .sold(sold).build();
     }
+
+    /**
+     * 4、查询套餐总览
+     * @return
+     */
+    @Override
+    public SetmealOverViewVO getSetmealsOverView() {
+        //1、已启售数量
+        Integer sold=setMealMapper.countStatus(1);
+
+        //2、已停售数量
+        Integer discontinued=setMealMapper.countStatus(0);
+
+        //3、返回数据
+        return SetmealOverViewVO.builder()
+                .sold(sold)
+                .discontinued(discontinued).build();
+    }
+
+
 }

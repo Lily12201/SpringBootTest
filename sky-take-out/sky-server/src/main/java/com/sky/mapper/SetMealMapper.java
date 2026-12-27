@@ -21,6 +21,7 @@ import java.util.List;
  */
 @Mapper
 public interface SetMealMapper {
+
     //根据分类id查询套餐数量（分类管理中：根据id删除分类需要用）
     @Select("select count(id) from setmeal where category_id=#{category}")
     Integer countByCategoryId(Long categoryId);
@@ -93,4 +94,11 @@ public interface SetMealMapper {
      * @return
      */
     List<DishItemVO> getDishBySetmealId(Long setmealId);
+
+    /**
+     * 工作台：查询套餐总览
+     * @param i
+     * @return
+     */
+    Integer countStatus(int i);
 }

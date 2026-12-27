@@ -62,4 +62,8 @@
         where sd.setmeal_id=#{setmealId}
     </select>
 
+    <!--工作台:查询套餐总览-->
+    <select id="countStatus" resultType="java.lang.Integer">
+        select count(*) from setmeal where status=#{status}
+    </select>
 </mapper>
