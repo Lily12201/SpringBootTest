@@ -7,6 +7,7 @@ import com.sky.mapper.SetMealMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.WorkspaceService;
 import com.sky.vo.BusinessDataVO;
+import com.sky.vo.OrderOverViewVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -70,5 +71,39 @@ public class WorkspaceServiceImpl  implements WorkspaceService {
         //6、返回数据
         return BusinessDataVO.builder().turnover(turnover).validOrderCount(validOrderCount)
                 .orderCompletionRate(orderCompletionRate).unitPrice(unitPrice).newUsers(newUsers).build();
+    }
+
+    /**
+     * 2、查询订单管理数据
+     * @return
+     */
+    @Override
+    public OrderOverViewVO getOrderOverView() {
+        //根据订单管理中的数据类型，查询5中状态下的订单的数据
+        Map map = new HashMap();
+        //1、待接单 status=2
+        map.put("status", Orders.TO_BE_CONFIRMED);
+        Integer waitingOrders=orderMapper.countByMap(map);
+
+        //2、待派送 status=3
+        map.put("status",Orders.CONFIRMED);
+        Integer deliveredOrders=orderMapper.countByMap(map);
+        //3、已完成 status=5
+        map.put("status",Orders.COMPLETED);
+        Integer completedOrders=orderMapper.countByMap(map);
+
+        //4、已取消 status=5
+        map.put("status",Orders.CANCELLED);
+        Integer cancelledOrders=orderMapper.countByMap(map);
+
+        //5、全部订单
+        map.remove("status");
+        Integer allOrders=orderMapper.countByMap(map);
+
+        return OrderOverViewVO.builder().waitingOrders(waitingOrders)
+                .deliveredOrders(deliveredOrders)
+                .completedOrders(completedOrders)
+                .cancelledOrders(cancelledOrders)
+                .allOrders(allOrders).build();
     }
 }
