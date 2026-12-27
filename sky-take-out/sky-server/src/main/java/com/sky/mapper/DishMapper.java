@@ -86,4 +86,10 @@ public interface DishMapper {
      */
     List<DishVO> listDishesByCategoryId(Long categoryId);
 
+    /**
+     * 工作台：查询已经启售的菜品
+     * @param i
+     * @return
+     */
+    Integer countStatus(int i);
 }

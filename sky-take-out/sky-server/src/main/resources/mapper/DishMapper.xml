@@ -79,6 +79,10 @@
         left join category c on d.category_id=c.id
         where d.category_id=#{categoryId}
         and d.status=1
+    </select>
 
+    <!--工作台：查询已经启售的菜品-->
+    <select id="countStatus" resultType="java.lang.Integer">
+        select count(*) from dish where status=#{status}
     </select>
 </mapper>

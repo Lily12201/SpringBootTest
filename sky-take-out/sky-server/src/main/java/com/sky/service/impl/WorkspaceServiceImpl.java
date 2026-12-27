@@ -7,6 +7,7 @@ import com.sky.mapper.SetMealMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.WorkspaceService;
 import com.sky.vo.BusinessDataVO;
+import com.sky.vo.DishOverViewVO;
 import com.sky.vo.OrderOverViewVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -105,5 +106,23 @@ public class WorkspaceServiceImpl  implements WorkspaceService {
                 .completedOrders(completedOrders)
                 .cancelledOrders(cancelledOrders)
                 .allOrders(allOrders).build();
+    }
+
+    /**
+     * 3、查询菜品总览
+     * @return
+     */
+    @Override
+    public DishOverViewVO getDishOverView() {
+        //1、已启售
+        Integer sold=dishMapper.countStatus(1);
+
+        //2、已停售数量
+        Integer discontinued=dishMapper.countStatus(0);
+
+        //3、返回数据
+        return DishOverViewVO.builder()
+                .discontinued(discontinued)
+                .sold(sold).build();
     }
 }
