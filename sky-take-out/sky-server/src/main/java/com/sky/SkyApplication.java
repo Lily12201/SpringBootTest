@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @SpringBootApplication
 @EnableTransactionManagement //开启注解方式的事务管理
 @Slf4j
-@EnableScheduling
+@EnableScheduling //开启定时任务
 @EnableCaching
 public class SkyApplication {
     public static void main(String[] args) {

@@ -9,6 +9,7 @@ import com.sky.vo.OrderSubmitVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -84,4 +85,17 @@ public interface OrderMapper {
      * @return
      */
     Double sumByMap(Map map);
+
+
+    //————————————————————————————订单状态定时处理（新方法 Spring task/cron表达式）————————————————————————————
+
+    /**
+     * 订单内状态定时处理
+     * 返回一个集合，因为i符合条件的订单不止一个
+     * @param status
+     * @param orderTime
+     * @return
+     */
+    @Select("select * from orders where status = #{status} and order_time <#{orderTime}")
+    List<Orders> getByStatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
 }
