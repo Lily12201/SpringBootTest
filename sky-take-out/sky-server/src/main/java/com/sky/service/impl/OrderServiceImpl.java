@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
@@ -19,6 +20,7 @@ import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.*;
+import com.sky.websocket.WebSocketServer;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,7 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static jdk.nashorn.internal.runtime.regexp.joni.Config.log;
 
@@ -46,6 +50,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderDetailMapper orderDetailMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     /**
      * 1、用户下单
@@ -162,8 +168,19 @@ public class OrderServiceImpl implements OrderService {
         }
         //5、订单存在，设置订单id
         orders.setId(ordersDB.getId());
-        //6、更新订单
+        //6、更新订单：订单改成了待接单+已支付
         orderMapper.update(orders);
+        //WebSocket：推送来单提醒
+        Map map=new HashMap();
+        //来单提醒
+        map.put("type",1);
+        map.put("orderId",ordersDB.getId());
+        map.put("content","订单号："+ordersPaymentDTO.getOrderNumber());
+        System.out.println("准备推送来单提醒");
+        System.out.println(JSON.toJSONString(map));
+        //发给在线管理端
+        webSocketServer.sendToAllClient(JSON.toJSONString(map));
+        System.out.println("推送代码执行完毕");
 
         //7、组合返回数据
         OrderPaymentVO orderPaymentVO=new OrderPaymentVO();
@@ -500,6 +517,27 @@ public class OrderServiceImpl implements OrderService {
         orders.setDeliveryTime(LocalDateTime.now());
         //6、更新订单
         orderMapper.update(orders);
+    }
+
+    /**
+     * 用户订单管理接口：用户催单
+     * @param id
+     */
+    @Override
+    public void reminder(Long id) {
+        //查订单是否存在
+        Orders orders=orderMapper.getById(id);
+        if(orders==null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        //基于WebSocket实现催单
+        Map map=new HashMap();
+        //2代表用户催单
+        map.put("type",2);
+        map.put("orderId",id);
+        map.put("content","订单号"+orders.getNumber());
+        webSocketServer.sendToAllClient(JSON.toJSONString(map));
     }
 
 
