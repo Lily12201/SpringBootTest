@@ -19,4 +19,17 @@
             </if>
         </where>
     </select>
+
+    <!--——————————————————————管理端：数据统计接口：用户数据统计接口————————————————————————————-->
+    <!--1、查询新增用户-->
+    <select id="countNewUser" resultType="java.lang.Integer">
+        select count(*) from user where
+        create_time &gt;=#{beginTime}
+       and  create_time &lt;=#{endTime}
+    </select>
+
+    <!--2、查询累加用户-->
+    <select id="countTotalUser" resultType="java.lang.Integer">
+        select count(*) from user where create_time &lt;=#{entTime}
+    </select>
 </mapper>

@@ -5,6 +5,7 @@ import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,7 @@ public class ReportServiceImpl implements ReportService {
         List<Double> turnoverList = new ArrayList<>();
         // 2、先把开始日期放进去
         dateList.add(begin);
-        // 3、一直循环，直到 begin 变成 end
+
         while (!begin.equals(end)) {
             // 当前日期往后推一天
             begin = begin.plusDays(1);
@@ -74,5 +75,48 @@ public class ReportServiceImpl implements ReportService {
                 .turnoverList(turnoverStr)
                 .build();
 
+    }
+
+    /**
+     * 2、用户统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public UserReportVO getUserStstistica(LocalDate begin, LocalDate end) {
+        //1、存放统计期间的日期、用户总量、新增用户
+        List<LocalDate> dateList = new ArrayList<>();
+        List<Integer> newUserList = new ArrayList<>();
+        List<Integer>totalUserList = new ArrayList<>();
+        //2、放入开始日期
+        dateList.add(begin);
+        // 3、一直循环，直到 begin 变成 end
+        while (!begin.equals(end)) {
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+        //4、遍历循环区间的每天的新增用户+累加用户
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            //查询当天新用户
+           Integer newUser=userMapper.countNewUser(beginTime,endTime);
+           //查询总用户
+            Integer totalUser=userMapper.countTotalUser(endTime);
+            //把查询的新用户和累计用户加入集合
+            newUserList.add(newUser);
+            totalUserList.add(totalUser);
+        }
+        //5、把日期、用户总量、新增用户都拼接成字符串
+        String dateStr = StringUtils.join(dateList, ",");
+        String newUserStr= StringUtils.join(newUserList, ",");
+        String  totalUserStr= StringUtils.join(totalUserList, ",");
+        //6、返回查询的数据
+        return UserReportVO.builder()
+                .dateList(dateStr)
+                .newUserList(newUserStr)
+                .totalUserList(totalUserStr)
+                .build();
     }
 }
