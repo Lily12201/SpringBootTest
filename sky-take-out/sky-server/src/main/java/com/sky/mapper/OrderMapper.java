@@ -7,6 +7,7 @@ import com.sky.entity.OrderDetail;
 import com.sky.entity.Orders;
 import com.sky.vo.OrderSubmitVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
@@ -108,4 +109,20 @@ public interface OrderMapper {
      * @return
      */
     Double sumTurnover(LocalDateTime beginTime, LocalDateTime endTime);
+
+    /**
+     * 3、订单统计：查询全部订单
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    Integer countOrder(@Param("beginTime") LocalDateTime beginTime, @Param("endTime") LocalDateTime endTime);
+
+    /**
+     * 3、订单统计：查询有效订单
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    Integer countValidOrder(@Param("beginTime") LocalDateTime beginTime, @Param("endTime") LocalDateTime endTime);
 }

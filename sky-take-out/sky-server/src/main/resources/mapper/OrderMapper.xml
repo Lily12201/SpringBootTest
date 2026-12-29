@@ -127,4 +127,18 @@
         and order_time &lt;= #{endTime}
         and status=5
     </select>
+
+    <!--2、查询全部订单-->
+    <select id="countOrder" resultType="java.lang.Integer">
+        select count(*) from orders where
+        order_time &gt;=#{beginTime}
+        and order_time &lt;=#{endTime}
+    </select>
+    <!--3、查询有效订单-->
+    <select id="countValidOrder" resultType="java.lang.Integer">
+        select count(*) from orders where
+        order_time &gt;=#{beginTime}
+        and order_time &lt;=#{endTime}
+        and status=5
+    </select>
 </mapper>

@@ -4,6 +4,7 @@ package com.sky.service.impl;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
@@ -117,6 +118,66 @@ public class ReportServiceImpl implements ReportService {
                 .dateList(dateStr)
                 .newUserList(newUserStr)
                 .totalUserList(totalUserStr)
+                .build();
+    }
+
+    /**
+     * 3、订单统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO getOrderStatistics(LocalDate begin, LocalDate end) {
+        //1、创建集合存放期间订单日期、每日订单数、每日有效订单数
+        List<LocalDate> dateList = new ArrayList<>();
+        List<Integer>orderCountList = new ArrayList<>();
+        List<Integer>validOrderCountList = new ArrayList<>();
+        //2、先把开始日期放进集合（循环里是从 begin+1 开始加的，所以这里必须手动加第一次）
+        dateList.add(begin);
+        //3、循环递增，直到 begin 追平 end，这样 dateList 就是 [begin, end] 闭区间且顺序递增
+        while (!begin.equals(end)) {
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+        //4、遍历每一天，分别统计当天的订单总数和有效订单数
+        for (LocalDate date : dateList) {
+            // 取当天 00:00:00.000 和 23:59:59.999，把这一天完整包住
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+            //当天订单总数
+            Integer orderCount=orderMapper.countOrder(beginTime,endTime);
+            //当天有效订单数
+            Integer validOrderCount=orderMapper.countValidOrder(beginTime,endTime);
+            //把查询的全部订单和有效订单放入集合中
+            orderCountList.add(orderCount);
+            validOrderCountList.add(validOrderCount);
+        }
+        //6、再按整个区间做一次汇总统计（首日 00:00 ~ 末日 23:59）
+        LocalDateTime beginTime = LocalDateTime.of(dateList.get(0), LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(dateList.get(dateList.size()-1), LocalTime.MAX);
+        //区间订单总数
+        Integer totalOrderCount=orderMapper.countOrder(beginTime,endTime);
+        //区间有效订单总数
+        Integer validOrderCount=orderMapper.countValidOrder(beginTime,endTime);
+
+        //7、计算订单完成率 = 有效订单 / 订单总数，分母为 0 时直接给 0.0，避免除零
+        Double orderCompletionRate=0.0;
+        if(totalOrderCount !=0){
+            orderCompletionRate=validOrderCount*1.0/totalOrderCount;
+        }
+        //8、三个集合都转成逗号分隔的字符串
+        String dateStr = StringUtils.join(dateList, ",");
+        String orderCountStr = StringUtils.join(orderCountList, ",");
+        String validOrderCountStr=StringUtils.join(validOrderCountList, ",");
+        //9、组装 VO 返回
+        return OrderReportVO.builder()
+                .dateList(dateStr)
+                .orderCountList(orderCountStr)
+                .validOrderCountList(validOrderCountStr)
+                .totalOrderCount(totalOrderCount)
+                .validOrderCount(validOrderCount)
+                .orderCompletionRate(orderCompletionRate)
                 .build();
     }
 }

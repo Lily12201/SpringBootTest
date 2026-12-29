@@ -30,6 +30,6 @@
 
     <!--2、查询累加用户-->
     <select id="countTotalUser" resultType="java.lang.Integer">
-        select count(*) from user where create_time &lt;=#{entTime}
+        select count(*) from user where create_time &lt;=#{endTime}
     </select>
 </mapper>
