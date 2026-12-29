@@ -98,4 +98,14 @@ public interface OrderMapper {
      */
     @Select("select * from orders where status = #{status} and order_time <#{orderTime}")
     List<Orders> getByStatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
+
+    //—————————————————————————————————管理端：数据统计接口————————————————————————————————————————
+
+    /**
+     * 1、营业额统计
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    Double sumTurnover(LocalDateTime beginTime, LocalDateTime endTime);
 }

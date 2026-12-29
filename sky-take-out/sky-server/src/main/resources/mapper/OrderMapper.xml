@@ -118,4 +118,13 @@
             </if>
         </where>
     </select>
+
+    <!--——————————————————————————————————管理端：数据统计接口——————————————————————————————————————-->
+    <!--1、查询营业额-->
+    <select id="sumTurnover" resultType="java.lang.Double">
+        select sum(amount) from orders where
+        order_time &gt;=#{beginTime}
+        and order_time &lt;= #{endTime}
+        and status=5
+    </select>
 </mapper>
