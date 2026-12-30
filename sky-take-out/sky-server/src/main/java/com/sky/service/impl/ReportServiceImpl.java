@@ -1,10 +1,12 @@
 package com.sky.service.impl;
 
 
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.OrderReportVO;
+import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
@@ -17,6 +19,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 管理端：数据统计服务层
@@ -179,5 +182,43 @@ public class ReportServiceImpl implements ReportService {
                 .validOrderCount(validOrderCount)
                 .orderCompletionRate(orderCompletionRate)
                 .build();
+    }
+
+    /**
+     * 4、查询销量排名top10接口
+     * 统计区间内销量最高的前 10 个菜品，返回「名称串」和「销量串」供前端画横向柱状图
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public SalesTop10ReportVO getSalesTop10(LocalDate begin, LocalDate end) {
+        //1、把日期补成完整的一天：begin 取当天 00:00:00.000，end 取当天 23:59:59.999
+        LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
+
+        //2、一次性查出 TOP10 结果集
+        //   返回的 GoodsSalesDTO 里只有两个字段：name（菜品名）、number（销量合计）
+        List<GoodsSalesDTO> salesTop10 = orderMapper.getSalesTop10(beginTime, endTime);
+        //3、从结果集中拆出菜品名称集合，顺序与销量集合严格一一对应
+        List<String> nameList = salesTop10.stream()
+                .map(GoodsSalesDTO::getName)
+                .collect(Collectors.toList());
+        //4、从结果集中拆出销量集合（Integer），同样保持 SQL 给出的排序
+        List<Integer> numberList = salesTop10.stream()
+                .map(GoodsSalesDTO::getNumber)
+                .collect(Collectors.toList());
+
+        //5、两个集合同步转成逗号分隔的字符串，和前面两个统计接口的处理方式保持一致
+        //   VO 里定义的是 String，前端拿到后 split(',') 再转数组画图
+        String nameStr = StringUtils.join(nameList, ",");
+        String numberStr = StringUtils.join(numberList, ",");
+
+        //6、组装 VO 返回
+        return SalesTop10ReportVO.builder()
+                .nameList(nameStr)
+                .numberList(numberStr)
+                .build();
+
     }
 }

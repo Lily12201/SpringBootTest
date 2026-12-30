@@ -141,4 +141,17 @@
         and order_time &lt;=#{endTime}
         and status=5
     </select>
+
+    <!-- 4、查询销量排名 top10 -->
+    <select id="getSalesTop10"
+            resultType="com.sky.dto.GoodsSalesDTO">
+        SELECT od.name, SUM(od.number) AS number FROM order_detail od
+        LEFT JOIN orders o ON od.order_id = o.id
+        WHERE o.order_time &gt;= #{beginTime}
+        AND o.order_time &lt;= #{endTime}
+        AND o.status = 5
+        GROUP BY od.name
+        ORDER BY number DESC
+        LIMIT 10
+    </select>
 </mapper>
