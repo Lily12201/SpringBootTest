@@ -5,14 +5,18 @@ import com.sky.dto.GoodsSalesDTO;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkspaceService;
+import com.sky.vo.*;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.InputStream;
+import java.net.URLEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -20,6 +24,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.sun.deploy.trace.Trace.flush;
 
 /**
  * 管理端：数据统计服务层
@@ -30,6 +36,9 @@ public class ReportServiceImpl implements ReportService {
     private OrderMapper orderMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private WorkspaceService workspaceService;
+
     /**
      * 1、营业额统计
      * @param begin
@@ -219,6 +228,100 @@ public class ReportServiceImpl implements ReportService {
                 .nameList(nameStr)
                 .numberList(numberStr)
                 .build();
+
+    }
+
+    /**
+     * 5、导出Excel报表接口
+     * @param response
+     */
+    @Override
+    public void exportBussinessData(HttpServletResponse response) {
+        //1、统计区间：近30天，今天不算
+        LocalDate begin = LocalDate.now().minusDays(30);
+        LocalDate end = LocalDate.now().minusDays(1);
+
+        //2、概览数据（仍复用工作台方法）
+        BusinessDataVO overview = workspaceService.getBusinessData(
+                LocalDateTime.of(begin, LocalTime.MIN),
+                LocalDateTime.of(end, LocalTime.MAX));
+
+        //3、创建一个空工作簿
+        try (XSSFWorkbook excel = new XSSFWorkbook()) {
+            Sheet sheet = excel.createSheet("运营数据报表");
+
+            //表头加粗样式
+            CellStyle headerStyle = excel.createCellStyle();
+            Font headerFont = excel.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+
+            //第1行：标题
+            Row row0 = sheet.createRow(0);
+            row0.createCell(0).setCellValue("运营数据报表");
+
+            //第2行：时间区间
+            Row row1 = sheet.createRow(1);
+            row1.createCell(0).setCellValue("时间：" + begin + " 至 " + end);
+
+            //第4行：概览（营业额 / 订单完成率 / 新增用户数）
+            Row row3 = sheet.createRow(3);
+            row3.createCell(0).setCellValue("营业额");
+            row3.createCell(1).setCellValue(overview.getTurnover());
+            row3.createCell(2).setCellValue("订单完成率");
+            row3.createCell(3).setCellValue(overview.getOrderCompletionRate());
+            row3.createCell(4).setCellValue("新增用户数");
+            row3.createCell(5).setCellValue(overview.getNewUsers());
+
+            //第5行：概览（有效订单数 / 平均客单价）
+            Row row4 = sheet.createRow(4);
+            row4.createCell(0).setCellValue("有效订单数");
+            row4.createCell(1).setCellValue(overview.getValidOrderCount());
+            row4.createCell(2).setCellValue("平均客单价");
+            row4.createCell(3).setCellValue(overview.getUnitPrice());
+
+            //第7行：明细表头
+            Row header = sheet.createRow(6);
+            String[] titles = {"日期", "营业额", "订单完成率", "新增用户数", "有效订单数", "平均客单价"};
+            for (int c = 0; c < titles.length; c++) {
+                Cell cell = header.createCell(c);
+                cell.setCellValue(titles[c]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            //第8~37行：30天明细
+            for (int i = 0; i < 30; i++) {
+                LocalDate date = begin.plusDays(i);
+                BusinessDataVO dayData = workspaceService.getBusinessData(
+                        LocalDateTime.of(date, LocalTime.MIN),
+                        LocalDateTime.of(date, LocalTime.MAX));
+
+                Row r = sheet.createRow(7 + i);
+                r.createCell(0).setCellValue(date.toString());
+                r.createCell(1).setCellValue(dayData.getTurnover());
+                r.createCell(2).setCellValue(dayData.getOrderCompletionRate());
+                r.createCell(3).setCellValue(dayData.getNewUsers());
+                r.createCell(4).setCellValue(dayData.getValidOrderCount());
+                r.createCell(5).setCellValue(dayData.getUnitPrice());
+            }
+
+            //自动适应列宽
+            for (int c = 0; c < titles.length; c++) {
+                sheet.autoSizeColumn(c);
+            }
+
+            //4、设置下载响应头，再写出 Excel 二进制流
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setCharacterEncoding("utf-8");
+            String fileName = URLEncoder.encode("运营数据报表.xlsx", "UTF-8");
+            response.setHeader("Content-Disposition", "attachment;filename=" + fileName);
+
+            ServletOutputStream out = response.getOutputStream();
+            excel.write(out);
+            out.flush();
+        } catch (Exception e) {
+            throw new RuntimeException("导出运营数据报表失败", e);
+        }
 
     }
 }
